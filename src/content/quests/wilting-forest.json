@@ -1,0 +1,103 @@
+{
+  "id": "wilting-forest",
+  "title": "Hutan yang Layu",
+  "intro": "Di Science Forest, daun-daun menguning dan bibit pohon layu. Pompa air tenaga surya berhenti bekerja. Temui Pak Rimba, Penjaga Hutan, untuk menghidupkan hutan kembali.",
+  "collect_noun": "Bibit",
+  "xp_per_step": 50,
+  "xp_completion_bonus": 100,
+  "npcs": [
+    { "id": "guardian", "name": "Pak Rimba", "look": "guardian", "x": 520, "y": 640 },
+    { "id": "engineer", "name": "Kak Insinyur", "look": "engineer", "x": 1060, "y": 470 },
+    { "id": "farmer", "name": "Bu Tani", "look": "farmer", "x": 1600, "y": 960 }
+  ],
+  "objects": [
+    { "id": "solar", "kind": "solar-dirty", "label": "Bersihkan panel surya", "x": 1290, "y": 420 },
+    { "id": "pump", "kind": "pump", "label": "Lihat pompa air", "x": 1290, "y": 640 },
+    { "id": "sapling-1", "kind": "sapling", "label": "Ambil bibit", "x": 760, "y": 1110, "collect": "sapling" },
+    { "id": "sapling-2", "kind": "sapling", "label": "Ambil bibit", "x": 1440, "y": 1180, "collect": "sapling" },
+    { "id": "sapling-3", "kind": "sapling", "label": "Ambil bibit", "x": 1640, "y": 470, "collect": "sapling" },
+    { "id": "plot", "kind": "plot-bare", "label": "Tanam bibit", "x": 880, "y": 880 }
+  ],
+  "steps": [
+    {
+      "id": "f1",
+      "kind": "talk",
+      "target": "guardian",
+      "objective": "Temui Pak Rimba, Penjaga Hutan",
+      "dialog": [
+        { "speaker": "guardian", "text": "Assalamu'alaikum, Explorer! Lihat daun-daun ini, semuanya menguning." },
+        { "speaker": "guardian", "text": "Sejak pompa air mati, hutan kekurangan air. Coba jawab dulu pertanyaan Bapak." }
+      ],
+      "question": "q-fotosintesis",
+      "after": [{ "speaker": "guardian", "text": "Betul, tumbuhan butuh air. Temui Kak Insinyur di pondok penelitian untuk memperbaiki pompanya." }]
+    },
+    {
+      "id": "f2",
+      "kind": "talk",
+      "target": "engineer",
+      "objective": "Temui Kak Insinyur di pondok penelitian",
+      "dialog": [
+        { "speaker": "engineer", "text": "Halo! Pompa air di sini bekerja dengan panel surya." },
+        { "speaker": "engineer", "text": "Tapi panelnya tertutup debu dan daun kering, jadi listriknya tidak cukup." }
+      ],
+      "question": "q-surya",
+      "after": [{ "speaker": "engineer", "text": "Tolong bersihkan panel surya di samping pondok, ya!" }]
+    },
+    {
+      "id": "f3",
+      "kind": "interact",
+      "target": "solar",
+      "objective": "Bersihkan panel surya",
+      "dialog": [{ "speaker": "narrator", "text": "Kamu menyapu daun kering dan mengelap debu dari panel surya. Panel berkilau terkena sinar matahari!" }],
+      "effect": "pump:on",
+      "after": [{ "speaker": "engineer", "text": "Pompanya menyala, kolam terisi lagi! Sekarang kumpulkan 3 bibit pohon di sekitar hutan." }]
+    },
+    {
+      "id": "f4",
+      "kind": "collect",
+      "collect": "sapling",
+      "count": 3,
+      "objective": "Kumpulkan bibit pohon"
+    },
+    {
+      "id": "f5",
+      "kind": "interact",
+      "target": "plot",
+      "objective": "Tanam bibit di lahan gundul",
+      "dialog": [{ "speaker": "guardian", "text": "Di sinilah dulu pohon-pohon ditebang. Ayo kita tanam bibitnya." }],
+      "question": "q-sedekah",
+      "effect": "forest:bloom",
+      "after": [{ "speaker": "guardian", "text": "MasyaAllah, hutan mulai hijau kembali! Kabari Bu Tani di kebun timur." }]
+    },
+    {
+      "id": "f6",
+      "kind": "talk",
+      "target": "farmer",
+      "objective": "Kunjungi Bu Tani di kebun timur",
+      "dialog": [
+        { "speaker": "farmer", "text": "Alhamdulillah, airnya mengalir lagi dan kebunku kembali subur." },
+        { "speaker": "farmer", "text": "Panen nanti pasti banyak. Menurutmu, apa yang sebaiknya kita lakukan?" }
+      ],
+      "question": "q-syukur",
+      "after": [{ "speaker": "farmer", "text": "Nanti Ibu bagikan hasil panen ke tetangga. Pak Rimba menunggumu." }]
+    },
+    {
+      "id": "f7",
+      "kind": "talk",
+      "target": "guardian",
+      "objective": "Kembali ke Pak Rimba",
+      "dialog": [{ "speaker": "guardian", "text": "Kamu sudah bekerja keras. Satu pertanyaan terakhir dari Bapak." }],
+      "question": "q-akar",
+      "after": [{ "speaker": "guardian", "text": "Jazakallahu khairan, Explorer. Science Forest hidup kembali berkat ilmumu!" }]
+    }
+  ],
+  "idle": {
+    "guardian": "Hutan adalah amanah dari Allah untuk kita jaga.",
+    "engineer": "Ilmu teknik membantu kita memanfaatkan energi dengan bijak.",
+    "farmer": "Air yang cukup membuat kebun subur.",
+    "solar": "Panel surya sudah bersih dan berkilau.",
+    "pump": "Pompa air tenaga surya. Butuh listrik dari panel surya.",
+    "plot": "Lahan gundul. Butuh bibit untuk ditanami.",
+    "sapling": "Bibit pohon. Nanti dikumpulkan, ya."
+  }
+}

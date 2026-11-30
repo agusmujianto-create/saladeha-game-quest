@@ -1,0 +1,223 @@
+{
+  "id": "lost-river",
+  "title": "The Lost River",
+  "intro": "Sungai di desa Salamdeha menjadi keruh. Warga tidak bisa berwudhu dan kebun mulai kering. Temui Pak Imam di depan masjid untuk mencari tahu apa yang terjadi.",
+  "xp_per_step": 50,
+  "xp_completion_bonus": 100,
+  "npcs": [
+    {
+      "id": "imam",
+      "name": "Pak Imam",
+      "look": "imam",
+      "x": 520,
+      "y": 470
+    },
+    {
+      "id": "scientist",
+      "name": "Kak Ilmuwan",
+      "look": "scientist",
+      "x": 1420,
+      "y": 640
+    },
+    {
+      "id": "aminah",
+      "name": "Bu Aminah",
+      "look": "villager",
+      "x": 360,
+      "y": 1010
+    }
+  ],
+  "objects": [
+    {
+      "id": "trash-1",
+      "kind": "trash-bottle",
+      "label": "Ambil botol",
+      "x": 1210,
+      "y": 380,
+      "collect": "trash"
+    },
+    {
+      "id": "trash-2",
+      "kind": "trash-can",
+      "label": "Ambil kaleng",
+      "x": 1230,
+      "y": 1080,
+      "collect": "trash"
+    },
+    {
+      "id": "trash-3",
+      "kind": "trash-banana",
+      "label": "Ambil kulit pisang",
+      "x": 760,
+      "y": 1180,
+      "collect": "trash"
+    },
+    {
+      "id": "bin",
+      "kind": "bin",
+      "label": "Pilah sampah",
+      "x": 1540,
+      "y": 760
+    },
+    {
+      "id": "filter",
+      "kind": "filter",
+      "label": "Pasang saringan",
+      "x": 1240,
+      "y": 820
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "talk",
+      "target": "imam",
+      "objective": "Temui Pak Imam di depan masjid",
+      "dialog": [
+        {
+          "speaker": "imam",
+          "text": "Assalamu'alaikum, Explorer! Alhamdulillah kamu datang."
+        },
+        {
+          "speaker": "imam",
+          "text": "Sungai kita keruh. Warga tidak bisa berwudhu, kebun pun mulai kering."
+        },
+        {
+          "speaker": "imam",
+          "text": "Sebelum berangkat, jawab dulu pertanyaan Bapak, ya."
+        }
+      ],
+      "question": "q-khalifah",
+      "after": [
+        {
+          "speaker": "imam",
+          "text": "Seberangi jembatan dan temui Kak Ilmuwan. Dia sedang meneliti air sungai."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "talk",
+      "target": "scientist",
+      "objective": "Seberangi jembatan, temui Kak Ilmuwan",
+      "dialog": [
+        {
+          "speaker": "scientist",
+          "text": "Halo! Lihat warna airnya, cokelat dan berbau."
+        },
+        {
+          "speaker": "scientist",
+          "text": "Coba tebak, kenapa bisa begini?"
+        }
+      ],
+      "question": "q-pencemaran",
+      "after": [
+        {
+          "speaker": "scientist",
+          "text": "Ayo kumpulkan 3 sampah di sekitar sungai, lalu bawa ke tempat sampah di dekat sini."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "collect",
+      "collect": "trash",
+      "count": 3,
+      "objective": "Kumpulkan sampah di tepi sungai"
+    },
+    {
+      "id": "s4",
+      "kind": "interact",
+      "target": "bin",
+      "objective": "Bawa sampah ke tempat sampah",
+      "dialog": [
+        {
+          "speaker": "scientist",
+          "text": "Bagus! Sebelum dibuang, kita pilah dulu sampahnya."
+        }
+      ],
+      "question": "q-organik",
+      "after": [
+        {
+          "speaker": "scientist",
+          "text": "Sekarang pasang saringan air di stasiun dekat sungai."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "kind": "interact",
+      "target": "filter",
+      "objective": "Pasang saringan air di tepi sungai",
+      "dialog": [
+        {
+          "speaker": "scientist",
+          "text": "Saringan ini berisi kerikil, pasir, arang, dan ijuk."
+        }
+      ],
+      "question": "q-saringan",
+      "effect": "river:clean",
+      "after": [
+        {
+          "speaker": "scientist",
+          "text": "MasyaAllah, airnya mulai jernih! Kabari Pak Imam, ya."
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "kind": "talk",
+      "target": "imam",
+      "objective": "Kabari Pak Imam bahwa sungai sudah jernih",
+      "dialog": [
+        {
+          "speaker": "imam",
+          "text": "Alhamdulillah, sungainya jernih kembali!"
+        },
+        {
+          "speaker": "imam",
+          "text": "Ingat, Allah tidak menyukai orang yang berbuat kerusakan di bumi."
+        }
+      ],
+      "question": "q-merusak",
+      "after": [
+        {
+          "speaker": "imam",
+          "text": "Bu Aminah di tempat wudhu pasti senang mendengarnya."
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "kind": "talk",
+      "target": "aminah",
+      "objective": "Temui Bu Aminah di tempat wudhu",
+      "dialog": [
+        {
+          "speaker": "aminah",
+          "text": "Masya Allah, airnya sudah bersih lagi. Terima kasih, Explorer!"
+        },
+        {
+          "speaker": "aminah",
+          "text": "Sekarang warga bisa berwudhu lagi. Kamu tahu air apa yang boleh dipakai?"
+        }
+      ],
+      "question": "q-wudhu",
+      "after": [
+        {
+          "speaker": "aminah",
+          "text": "Jazakallahu khairan. Kamu sudah memulihkan sungai kita!"
+        }
+      ]
+    }
+  ],
+  "idle": {
+    "imam": "Semangat, Explorer. Bismillah!",
+    "scientist": "Ilmu dipakai untuk memperbaiki, bukan merusak.",
+    "aminah": "Semoga sungai kita cepat bersih lagi.",
+    "bin": "Tempat sampah. Kumpulkan sampahnya dulu.",
+    "filter": "Stasiun saringan air. Belum saatnya dipakai.",
+    "trash": "Ada sampah di sini. Mungkin nanti perlu dibersihkan."
+  },
+  "collect_noun": "Sampah"
+}
