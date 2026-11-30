@@ -1,0 +1,63 @@
+import fiqih4 from "./packages/k4-fiqih.json";
+import ipas4 from "./packages/k4-ipas.json";
+import villageL1 from "./quests/village-l1.json";
+import villageL2 from "./quests/village-l2.json";
+import villageL3 from "./quests/village-l3.json";
+import forestL1 from "./quests/forest-l1.json";
+import forestL2 from "./quests/forest-l2.json";
+import forestL3 from "./quests/forest-l3.json";
+import type { QuestDef } from "../state/quest";
+import type { Level, PublicQuestion } from "../exam/types";
+
+export interface WorldDef {
+  id: string;
+  name: string;
+  emoji: string;
+  /** Kunci scene Phaser. */
+  scene: "LostRiver" | "ScienceForest";
+}
+
+export const WORLDS: Record<string, WorldDef> = {
+  "islamic-village": { id: "islamic-village", name: "Islamic Village", emoji: "🕌", scene: "LostRiver" },
+  "science-forest": { id: "science-forest", name: "Science Forest", emoji: "🌳", scene: "ScienceForest" },
+};
+
+export const QUESTS: Record<string, QuestDef> = Object.fromEntries(
+  [villageL1, villageL2, villageL3, forestL1, forestL2, forestL3].map((q) => [q.id, q as QuestDef]),
+);
+
+/** Isi paket seperti yang disimpan di bank soal (tanpa kunci jawaban). */
+export interface PackageDef {
+  package_id: string;
+  title: string;
+  grade: number;
+  subject: string;
+  subject_label: string;
+  world: string;
+  duration_minutes: number;
+  review_status: string;
+  scoring_config: { weights: Record<Level | "proses", number> };
+  levels: Array<{ level: Level; quest: string }>;
+  questions: PublicQuestion[];
+}
+
+export const PACKAGES: PackageDef[] = [fiqih4 as PackageDef, ipas4 as PackageDef];
+
+export const LEVEL_INFO: Record<Level, { name: string; stars: string; desc: string }> = {
+  mudah: { name: "Penjelajah", stars: "⭐", desc: "Mengingat & memahami" },
+  menengah: { name: "Penolong", stars: "⭐⭐", desc: "Menerapkan ilmu" },
+  hots: { name: "Pemecah Masalah", stars: "⭐⭐⭐", desc: "Menganalisis & menilai (HOTS)" },
+};
+
+export function questsFor(pkg: PackageDef) {
+  return pkg.levels.map(({ level, quest }) => {
+    const def = QUESTS[quest];
+    if (!def) throw new Error(`Misi ${quest} tidak ditemukan`);
+    return { level, quest: def };
+  });
+}
+
+/** Profil tampilan per jenjang. Kelas 1–2 dibacakan otomatis dan hurufnya lebih besar. */
+export function gradeProfile(grade: number) {
+  return { autoRead: grade <= 2, large: grade <= 2, band: grade <= 2 ? "1-2" : grade <= 4 ? "3-4" : "5-6" };
+}

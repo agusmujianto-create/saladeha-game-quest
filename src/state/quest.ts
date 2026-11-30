@@ -33,7 +33,8 @@ export interface StepDef {
   count?: number;
   objective: string;
   dialog?: DialogLine[];
-  question?: string;
+  /** Jumlah slot tantangan di langkah ini; soalnya diisi dari paket ujian. */
+  ask?: number;
   after?: DialogLine[];
   effect?: string;
 }
@@ -43,6 +44,8 @@ export interface QuestDef {
   title: string;
   /** Kata benda yang dikumpulkan, untuk teks progres (mis. "Sampah"). */
   collect_noun?: string;
+  /** Efek dunia yang sudah aktif sejak awal (mis. sungai sudah jernih di level HOTS). */
+  base_effects?: string[];
   intro: string;
   xp_per_step: number;
   xp_completion_bonus: number;
@@ -65,7 +68,7 @@ export interface QuestState {
 export type Encounter =
   | { kind: "idle"; line: DialogLine }
   | { kind: "pickup"; objectId: string; label: string }
-  | { kind: "step"; stepId: string; dialog: DialogLine[]; question?: string; after: DialogLine[] };
+  | { kind: "step"; stepId: string; dialog: DialogLine[]; slotStart: number; slotCount: number; after: DialogLine[] };
 
 type Listener = (s: QuestState) => void;
 
@@ -76,7 +79,9 @@ export class QuestStore {
 
   constructor(def: QuestDef, initial?: Partial<QuestState>) {
     this.def = def;
-    this.state = { stepIndex: 0, collected: [], xp: 0, effects: [], finished: false, ...initial };
+    const base = def.base_effects ?? [];
+    this.state = { stepIndex: 0, collected: [], xp: 0, effects: [...base], finished: false, ...initial };
+    for (const e of base) if (!this.state.effects.includes(e)) this.state.effects = [...this.state.effects, e];
   }
 
   get = (): QuestState => this.state;
@@ -130,7 +135,7 @@ export class QuestStore {
     }
 
     if (step && !this.state.finished && step.kind !== "collect" && step.target === targetId) {
-      return { kind: "step", stepId: step.id, dialog: step.dialog ?? [], question: step.question, after: step.after ?? [] };
+      return { kind: "step", stepId: step.id, dialog: step.dialog ?? [], slotStart: this.slotStart(this.state.stepIndex), slotCount: step.ask ?? 0, after: step.after ?? [] };
     }
 
     const idle = this.def.idle[targetId];
@@ -157,6 +162,15 @@ export class QuestStore {
       effects: step.effect && !this.state.effects.includes(step.effect) ? [...this.state.effects, step.effect] : this.state.effects,
       finished,
     });
+  }
+
+  /** Indeks slot pertama milik langkah ke-i (urutan soal dalam level). */
+  slotStart(stepIndex: number): number {
+    return this.def.steps.slice(0, stepIndex).reduce((n, s) => n + (s.ask ?? 0), 0);
+  }
+
+  totalSlots(): number {
+    return this.slotStart(this.def.steps.length);
   }
 
   speakerLook(id: string): string | null {

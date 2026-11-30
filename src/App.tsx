@@ -1,37 +1,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { WorldDef } from "./content/worlds";
+import { LEVEL_INFO, WORLDS, gradeProfile, questsFor, type PackageDef } from "./content/catalog";
 import { createBridge, type VirtualStick } from "./game/bridge";
 import type { GameContext } from "./game/context";
 import { artUrl } from "./game/art/manifest";
-import { QuestStore, type DialogLine, type QuestState } from "./state/quest";
+import { QuestStore, type DialogLine, type QuestDef, type QuestState } from "./state/quest";
 import { LocalDevExamAdapter } from "./exam/LocalDevExamAdapter";
 import { AnswerQueue } from "./exam/AnswerQueue";
-import type { ExamAdapter, ExamResult, ExamSession, PublicQuestion } from "./exam/types";
+import type { ExamAdapter, ExamResult, ExamSession, Level, PublicQuestion } from "./exam/types";
 import { GameContainer } from "./components/GameContainer";
 import { TouchControls } from "./components/TouchControls";
 import { DialogBox, Hud, MuteButton, QuestComplete, QuestionPanel, ResultPanel, Toast, speak } from "./components/Overlays";
-import { WorldMap } from "./components/WorldMap";
+import { ExamSelect, LevelMap, progressKey } from "./components/WorldMap";
 import { sound } from "./audio/sound";
 
-const PACKAGE_ID = "pkg-uas-demo";
 const PROGRESS_KEY = "sq-dev-progress";
 const devAdapter = new LocalDevExamAdapter({ failRate: 0.15 });
 const adapter: ExamAdapter = devAdapter;
 
 type Look = "boy" | "girl";
-type Screen = "title" | "character" | "map" | "intro" | "play" | "submitting" | "result";
+type Screen = "title" | "character" | "exams" | "levels" | "intro" | "play" | "submitting" | "result";
 type Progress = Record<string, QuestState>;
 
 interface Saved {
   look: Look;
-  quests: Progress;
+  grade: number;
+  progress: Progress;
 }
 
 function loadSaved(): Saved | null {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
     const v = raw ? (JSON.parse(raw) as Partial<Saved>) : null;
-    return v && v.quests ? (v as Saved) : null;
+    return v && v.progress ? (v as Saved) : null;
   } catch {
     return null;
   }
@@ -50,75 +50,88 @@ const withRetry = async <T,>(fn: () => Promise<T>, tries = 4): Promise<T> => {
   }
 };
 
+interface Active {
+  pkg: PackageDef;
+  session: ExamSession;
+  queue: AnswerQueue;
+}
+
 export default function App() {
   const [saved] = useState(loadSaved);
   const [screen, setScreen] = useState<Screen>("title");
   const [look, setLook] = useState<Look>(saved?.look ?? "boy");
+  const [grade, setGrade] = useState(saved?.grade ?? 4);
   const [progress, setProgress] = useState<Progress>({});
-  const [session, setSession] = useState<ExamSession | null>(null);
-  const [queue, setQueue] = useState<AnswerQueue | null>(null);
-  const [world, setWorld] = useState<WorldDef | null>(null);
-  const [result, setResult] = useState<ExamResult | null>(null);
+  const [results, setResults] = useState<Record<string, ExamResult>>({});
+  const [active, setActive] = useState<Active | null>(null);
+  const [level, setLevel] = useState<Level>("mudah");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (screen === "title") return;
     try {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify({ look, quests: progress }));
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify({ look, grade, progress }));
     } catch {
       /* abaikan */
     }
-  }, [look, progress, screen]);
+  }, [look, grade, progress, screen]);
 
-  const start = async (resume: boolean) => {
+  const begin = (resume: boolean) => {
     sound.unlock();
     sound.play("select");
+    if (resume && saved) {
+      setProgress(saved.progress);
+      setLook(saved.look);
+      setGrade(saved.grade);
+      setScreen("exams");
+    } else {
+      devAdapter.reset();
+      setProgress({});
+      setResults({});
+      setScreen("character");
+    }
+  };
+
+  const openPackage = async (pkg: PackageDef) => {
+    sound.play("submit");
     setError(null);
+    setBusy(true);
     try {
-      if (!resume) devAdapter.reset();
-      const s = await withRetry(() => adapter.start(PACKAGE_ID));
+      const s = await withRetry(() => adapter.start(pkg.package_id));
       const q = new AnswerQueue(adapter, s.session_id);
       for (const id of Object.keys(s.saved_answers)) {
         q.confirmed.add(id);
         q.locked.add(id);
       }
-      setSession(s);
-      setQueue(q);
-      if (resume && saved) {
-        setProgress(saved.quests);
-        setLook(saved.look);
-      } else setProgress({});
+      setActive({ pkg, session: s, queue: q });
       if (s.status === "graded") {
-        setResult(await withRetry(() => adapter.finalize(s.session_id)));
+        const r = await withRetry(() => adapter.finalize(s.session_id));
+        setResults((x) => ({ ...x, [pkg.package_id]: r }));
         setScreen("result");
-      } else setScreen(resume ? "map" : "character");
+      } else setScreen("levels");
     } catch (e) {
       sound.play("error");
-      setError(e instanceof Error ? e.message : "Gagal memulai. Coba lagi.");
+      setError(e instanceof Error ? e.message : "Gagal membuka ujian. Coba lagi.");
+    } finally {
+      setBusy(false);
     }
   };
 
   const submitExam = async () => {
-    if (!session || !queue) return;
+    if (!active) return;
     setScreen("submitting");
-    await queue.drain();
-    const r = await withRetry(() => adapter.finalize(session.session_id), 50);
-    setResult(r);
+    await active.queue.drain();
+    const r = await withRetry(() => adapter.finalize(active.session.session_id), 50);
+    setResults((x) => ({ ...x, [active.pkg.package_id]: r }));
     sound.play("complete");
     setScreen("result");
   };
 
-  const restart = () => {
-    devAdapter.reset();
-    setProgress({});
-    setResult(null);
-    setSession(null);
-    setQueue(null);
-    setScreen("title");
-  };
+  const onProgress = useCallback((key: string, s: QuestState) => setProgress((p) => ({ ...p, [key]: s })), []);
 
   if (screen === "title") {
-    const canResume = !!saved && Object.keys(saved.quests).length > 0;
+    const canResume = !!saved && Object.keys(saved.progress).length > 0;
     return (
       <div className="screen title-screen">
         <div className="title-card">
@@ -133,14 +146,13 @@ export default function App() {
             <img src={artUrl("girl-down-0")} alt="" />
           </div>
           {canResume && (
-            <button className="btn-primary" onClick={() => start(true)}>
+            <button className="btn-primary" onClick={() => begin(true)}>
               Lanjutkan Petualangan
             </button>
           )}
-          <button className={canResume ? "btn-ghost" : "btn-primary"} onClick={() => start(false)}>
+          <button className={canResume ? "btn-ghost" : "btn-primary"} onClick={() => begin(false)}>
             Mulai Baru
           </button>
-          {error && <p className="err">{error}</p>}
           <p className="dev-tag">Prototype · mode dev (tanpa server)</p>
         </div>
       </div>
@@ -171,7 +183,7 @@ export default function App() {
             className="btn-primary"
             onClick={() => {
               sound.play("submit");
-              setScreen("map");
+              setScreen("exams");
             }}
           >
             Pilih
@@ -181,36 +193,70 @@ export default function App() {
     );
   }
 
-  if (!session || !queue) return null;
-
-  if (screen === "map") {
+  if (screen === "exams") {
     return (
-      <WorldMap
+      <>
+        <ExamSelect grade={grade} onGrade={setGrade} progress={progress} results={results} onOpen={openPackage} />
+        {(busy || error) && (
+          <div className="modal-wrap">
+            <div className="panel">
+              {busy ? (
+                <>
+                  <h2>Membuka ujian…</h2>
+                  <div className="spinner" />
+                </>
+              ) : (
+                <>
+                  <p className="err">{error}</p>
+                  <button className="btn-primary" onClick={() => setError(null)}>
+                    Tutup
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  if (!active) return null;
+  const { pkg } = active;
+  const levelQuest = questsFor(pkg).find((l) => l.level === level)!.quest;
+
+  if (screen === "levels") {
+    return (
+      <LevelMap
+        pkg={pkg}
         look={look}
         progress={progress}
-        queue={queue}
-        totalQuestions={session.questions.length}
-        onEnter={(w) => {
+        queue={active.queue}
+        onEnter={(lv) => {
           sound.play("submit");
-          setWorld(w);
-          setScreen(progress[w.quest.id] ? "play" : "intro");
+          setLevel(lv);
+          setScreen(progress[progressKey(pkg.package_id, lv)] ? "play" : "intro");
         }}
         onSubmit={submitExam}
+        onBack={() => setScreen("exams")}
       />
     );
   }
 
-  if (screen === "intro" && world) {
-    const def = world.quest;
+  if (screen === "intro") {
+    const info = LEVEL_INFO[level];
+    const world = WORLDS[pkg.world];
     return (
       <div className="screen">
         <div className="panel intro">
           <div className="intro-world">
-            {world.emoji} {world.name}
+            {world.emoji} {world.name} · {pkg.title} Kelas {pkg.grade}
           </div>
-          <h2>{def.title}</h2>
-          <p>{def.intro}</p>
-          <button className="speak-btn big" onClick={() => speak(def.intro)}>
+          <div className={`intro-level lv-${level}`}>
+            {info.stars} Level {info.name}
+          </div>
+          <h2>{levelQuest.title}</h2>
+          <p>{levelQuest.intro}</p>
+          <button className="speak-btn big" onClick={() => speak(levelQuest.intro)}>
             🔊 Dengarkan
           </button>
           <ul className="howto">
@@ -227,25 +273,28 @@ export default function App() {
           >
             Bismillah, Mulai!
           </button>
-          <button className="btn-ghost" onClick={() => setScreen("map")}>
-            Kembali ke Peta
+          <button className="btn-ghost" onClick={() => setScreen("levels")}>
+            Kembali ke Peta Level
           </button>
         </div>
       </div>
     );
   }
 
-  if (screen === "play" && world) {
+  if (screen === "play") {
+    const key = progressKey(pkg.package_id, level);
     return (
       <Play
-        key={world.id}
-        world={world}
+        key={key}
+        pkg={pkg}
+        level={level}
+        quest={levelQuest}
         look={look}
-        session={session}
-        queue={queue}
-        initial={progress[world.quest.id]}
-        onProgress={(s) => setProgress((p) => ({ ...p, [world.quest.id]: s }))}
-        onExit={() => setScreen("map")}
+        session={active.session}
+        queue={active.queue}
+        initial={progress[key]}
+        onProgress={(s) => onProgress(key, s)}
+        onExit={() => setScreen("levels")}
       />
     );
   }
@@ -262,11 +311,12 @@ export default function App() {
     );
   }
 
+  const result = results[pkg.package_id];
   if (screen === "result" && result) {
-    const xp = Object.values(progress).reduce((n, s) => n + s.xp, 0);
+    const xp = pkg.levels.reduce((n, l) => n + (progress[progressKey(pkg.package_id, l.level)]?.xp ?? 0), 0);
     return (
       <div className="screen">
-        <ResultPanel result={result} xp={xp} onRestart={restart} />
+        <ResultPanel result={result} xp={xp} title={`${pkg.title} Kelas ${pkg.grade}`} onBack={() => setScreen("exams")} />
       </div>
     );
   }
@@ -277,7 +327,9 @@ export default function App() {
 type Overlay = { kind: "dialog"; lines: DialogLine[]; then: () => void } | { kind: "question"; q: PublicQuestion; then: () => void } | null;
 
 function Play(props: {
-  world: WorldDef;
+  pkg: PackageDef;
+  level: Level;
+  quest: QuestDef;
   look: Look;
   session: ExamSession;
   queue: AnswerQueue;
@@ -285,10 +337,11 @@ function Play(props: {
   onProgress: (s: QuestState) => void;
   onExit: () => void;
 }) {
-  const { world, look, session, queue, initial, onProgress, onExit } = props;
+  const { pkg, level, quest, look, session, queue, initial, onProgress, onExit } = props;
+  const profile = gradeProfile(pkg.grade);
   const ctx = useMemo<GameContext>(() => {
     const stick: VirtualStick = { x: 0, y: 0 };
-    return { bridge: createBridge(), store: new QuestStore(world.quest, initial), look, stick, scene: world.scene };
+    return { bridge: createBridge(), store: new QuestStore(quest, initial), look, stick, scene: WORLDS[pkg.world].scene };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { bridge, store } = ctx;
@@ -323,7 +376,8 @@ function Play(props: {
     window.setTimeout(() => setToast((cur) => (cur === t ? null : cur)), 1800);
   }, []);
 
-  const questQuestions = session.questions.filter((q) => q.quest_id === world.quest.id);
+  /** Soal level ini, dalam urutan yang ditetapkan server; slot ke-i = soal ke-i. */
+  const levelQuestions = useMemo(() => session.questions.filter((q) => q.level === level), [session, level]);
 
   useEffect(() => {
     const offFocus = bridge.toReact.on("focus:changed", ({ label }) => setFocusLabel(label));
@@ -349,28 +403,30 @@ function Play(props: {
         flash(`+${store.def.xp_per_step} XP`);
       };
       const showAfter = () => (enc.after.length ? setOverlay({ kind: "dialog", lines: enc.after, then: finish }) : finish());
-      const q = enc.question ? session.questions.find((x) => x.id === enc.question) : undefined;
-      const ask = () => {
-        if (!q || queue.locked.has(q.id)) return showAfter();
-        setOverlay({ kind: "question", q, then: showAfter });
+      const slots = levelQuestions.slice(enc.slotStart, enc.slotStart + enc.slotCount);
+      const askNext = () => {
+        const q = slots.find((x) => !queue.locked.has(x.id));
+        if (!q) return showAfter();
+        setOverlay({ kind: "question", q, then: askNext });
       };
-      if (enc.dialog.length) setOverlay({ kind: "dialog", lines: enc.dialog, then: ask });
-      else ask();
+      if (enc.dialog.length) setOverlay({ kind: "dialog", lines: enc.dialog, then: askNext });
+      else askNext();
     });
     return () => {
       offFocus();
       offInteract();
     };
-  }, [bridge, store, session, queue, flash]);
+  }, [bridge, store, levelQuestions, queue, flash]);
 
   const step = store.currentStep();
+  const info = LEVEL_INFO[level];
 
   return (
     <div className="play">
       <GameContainer ctx={ctx} />
       <Hud
-        title={store.def.title}
-        objective={state.finished ? "Misi selesai!" : (step?.objective ?? "")}
+        title={`${pkg.title} · ${info.stars} ${info.name}`}
+        objective={state.finished ? "Level selesai!" : (step?.objective ?? "")}
         step={state.stepIndex}
         steps={store.def.steps.length}
         xp={state.xp}
@@ -394,8 +450,12 @@ function Play(props: {
         <QuestionPanel
           key={overlay.q.id}
           q={overlay.q}
-          index={questQuestions.findIndex((x) => x.id === overlay.q.id) + 1}
-          total={questQuestions.length}
+          index={levelQuestions.findIndex((x) => x.id === overlay.q.id) + 1}
+          total={levelQuestions.length}
+          subjectLabel={pkg.subject_label}
+          levelLabel={`${info.stars} ${info.name}`}
+          autoRead={profile.autoRead}
+          large={profile.large}
           onSubmit={(value) => {
             sound.play("submit");
             queue.enqueue(overlay.q.id, { selected: value });
@@ -403,7 +463,16 @@ function Play(props: {
           }}
         />
       )}
-      {done && <QuestComplete world={world} xp={state.xp} answered={questQuestions.filter((q) => queue.locked.has(q.id)).length} total={questQuestions.length} onMap={onExit} />}
+      {done && (
+        <QuestComplete
+          level={level}
+          questTitle={quest.title}
+          xp={state.xp}
+          answered={levelQuestions.filter((q) => queue.locked.has(q.id)).length}
+          total={levelQuestions.length}
+          onMap={onExit}
+        />
+      )}
       <MuteButton />
     </div>
   );

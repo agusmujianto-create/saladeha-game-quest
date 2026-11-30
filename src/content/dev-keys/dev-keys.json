@@ -1,0 +1,27 @@
+{
+  "_warning": "HANYA untuk mode dev. Di produksi kunci jawaban tinggal di Supabase dan tidak pernah dikirim ke browser.",
+  "keys": {
+    "fq4-m1": { "correct": "A" },
+    "fq4-m2": { "correct": "B" },
+    "fq4-m3": { "correct": "C" },
+    "fq4-m4": { "correct": "true" },
+    "fq4-n1": { "correct": "C" },
+    "fq4-n2": { "correct": "A" },
+    "fq4-n3": { "correct": "A" },
+    "fq4-n4": { "correct": ["A", "B", "C"] },
+    "fq4-h1": { "correct": "A" },
+    "fq4-h2": { "correct": ["A", "B", "C"] },
+    "fq4-h3": { "correct": "B" },
+    "ip4-m1": { "correct": "C" },
+    "ip4-m2": { "correct": "B" },
+    "ip4-m3": { "correct": "true" },
+    "ip4-m4": { "correct": "B" },
+    "ip4-n1": { "correct": "A" },
+    "ip4-n2": { "correct": "A" },
+    "ip4-n3": { "correct": ["A", "B", "C"] },
+    "ip4-n4": { "correct": "B" },
+    "ip4-h1": { "correct": "B" },
+    "ip4-h2": { "correct": ["A", "B", "D"] },
+    "ip4-h3": { "correct": "B" }
+  }
+}

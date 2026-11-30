@@ -1,5 +1,6 @@
-export type QuestionType = "single_choice" | "true_false" | "image_choice";
-export type Subject = "diniyah" | "science";
+export type QuestionType = "single_choice" | "multiple_choice" | "true_false" | "ordering" | "image_choice";
+export type Level = "mudah" | "menengah" | "hots";
+export const LEVELS: Level[] = ["mudah", "menengah", "hots"];
 
 export interface QuestionOption {
   value: string;
@@ -8,45 +9,58 @@ export interface QuestionOption {
   image?: string;
 }
 
+/** Bacaan / data pendukung soal (terutama HOTS). */
+export interface Stimulus {
+  title?: string;
+  text?: string;
+  image?: string;
+  /** Baris pertama = judul kolom. */
+  table?: string[][];
+}
+
 /** Soal yang boleh sampai ke browser: TANPA kunci jawaban. */
 export interface PublicQuestion {
   id: string;
-  /** Quest tempat soal ini muncul (exam_package_questions.quest_id). */
-  quest_id: string;
-  subject: Subject;
+  level: Level;
   competency: string;
   question_type: QuestionType;
   question_text: string;
-  /** Teks untuk dibacakan (kelas bawah). */
-  audio_text?: string;
+  stimulus?: Stimulus;
   options: QuestionOption[];
 }
 
+/** single/true_false/image: satu nilai. multiple_choice: himpunan. ordering: urutan. */
 export interface AnswerPayload {
-  selected: string;
+  selected: string | string[];
 }
 
 export interface ExamSession {
   session_id: string;
+  package_id: string;
   status: "in_progress" | "graded";
+  /** Urutan soal (dan urutan opsi untuk soal mengurutkan) sudah ditetapkan server. */
   questions: PublicQuestion[];
   /** Jawaban yang sudah dikonfirmasi tersimpan (untuk pemulihan sesi). */
   saved_answers: Record<string, AnswerPayload>;
 }
 
-export interface SubjectBreakdown {
-  subject: Subject;
-  earned: number;
-  max: number;
+export interface LevelBreakdown {
+  level: Level;
+  correct: number;
+  total: number;
   percent: number;
+  weight: number;
 }
 
 export interface ExamResult {
   status: "graded";
+  /** Nilai akademik 0–100 berbobot per level. */
   score: number;
-  breakdown: SubjectBreakdown[];
+  breakdown: LevelBreakdown[];
   answered: number;
   total: number;
+  /** Komponen Proses & Akurasi belum diukur → bobotnya dikeluarkan dan bobot lain dinormalisasi. */
+  process_measured: boolean;
 }
 
 /**

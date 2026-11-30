@@ -1,0 +1,162 @@
+{
+  "package_id": "k4-fiqih",
+  "title": "UAS Fiqih",
+  "grade": 4,
+  "subject": "fiqih",
+  "subject_label": "Fiqih",
+  "world": "islamic-village",
+  "duration_minutes": 60,
+  "review_status": "draf — wajib diperiksa guru Fiqih sebelum dipakai",
+  "scoring_config": { "weights": { "mudah": 40, "menengah": 30, "hots": 20, "proses": 10 } },
+  "levels": [
+    { "level": "mudah", "quest": "village-l1" },
+    { "level": "menengah", "quest": "village-l2" },
+    { "level": "hots", "quest": "village-l3" }
+  ],
+  "questions": [
+    {
+      "id": "fq4-m1",
+      "level": "mudah",
+      "competency": "Mengenal waktu membayar zakat fitrah",
+      "question_type": "single_choice",
+      "question_text": "Zakat fitrah dibayarkan paling lambat sebelum ...",
+      "options": [
+        { "value": "A", "label": "Shalat Idul Fitri" },
+        { "value": "B", "label": "Shalat Tarawih pertama" },
+        { "value": "C", "label": "Hari raya Idul Adha" }
+      ]
+    },
+    {
+      "id": "fq4-m2",
+      "level": "mudah",
+      "competency": "Mengenal ukuran zakat fitrah",
+      "question_type": "single_choice",
+      "question_text": "Di Indonesia, besar zakat fitrah untuk satu orang kurang lebih ...",
+      "options": [
+        { "value": "A", "label": "0,5 kg beras" },
+        { "value": "B", "label": "2,5 kg beras" },
+        { "value": "C", "label": "10 kg beras" }
+      ]
+    },
+    {
+      "id": "fq4-m3",
+      "level": "mudah",
+      "competency": "Mengenal benda yang dikeluarkan untuk zakat fitrah",
+      "question_type": "image_choice",
+      "question_text": "Benda mana yang biasa dikeluarkan untuk zakat fitrah di Indonesia?",
+      "options": [
+        { "value": "A", "label": "Bola", "image": "item-ball" },
+        { "value": "B", "label": "Baju", "image": "item-shirt" },
+        { "value": "C", "label": "Beras", "image": "item-rice" }
+      ]
+    },
+    {
+      "id": "fq4-m4",
+      "level": "mudah",
+      "competency": "Memahami waktu berinfak",
+      "question_type": "true_false",
+      "question_text": "Infak boleh diberikan kapan saja, tidak hanya di bulan Ramadhan.",
+      "options": [
+        { "value": "true", "label": "Benar" },
+        { "value": "false", "label": "Salah" }
+      ]
+    },
+    {
+      "id": "fq4-n1",
+      "level": "menengah",
+      "competency": "Menghitung zakat fitrah keluarga",
+      "question_type": "single_choice",
+      "question_text": "Keluarga Pak Ahmad terdiri dari 4 orang. Jika zakat fitrah 2,5 kg beras per orang, berapa beras yang harus dikeluarkan?",
+      "options": [
+        { "value": "A", "label": "6,5 kg" },
+        { "value": "B", "label": "8 kg" },
+        { "value": "C", "label": "10 kg" }
+      ]
+    },
+    {
+      "id": "fq4-n2",
+      "level": "menengah",
+      "competency": "Menentukan penerima zakat fitrah",
+      "question_type": "single_choice",
+      "question_text": "Dari orang-orang berikut, siapa yang berhak menerima zakat fitrah?",
+      "options": [
+        { "value": "A", "label": "Fakir miskin di kampung" },
+        { "value": "B", "label": "Tetangga yang kaya" },
+        { "value": "C", "label": "Teman sekelas yang berkecukupan" }
+      ]
+    },
+    {
+      "id": "fq4-n3",
+      "level": "menengah",
+      "competency": "Menerapkan adab bersedekah",
+      "question_type": "single_choice",
+      "question_text": "Ali punya uang jajan Rp10.000 dan ingin bersedekah. Sikap yang paling tepat adalah ...",
+      "options": [
+        { "value": "A", "label": "Menyisihkan sebagian dengan ikhlas" },
+        { "value": "B", "label": "Menunggu sampai uangnya habis" },
+        { "value": "C", "label": "Bersedekah agar dipuji teman" }
+      ]
+    },
+    {
+      "id": "fq4-n4",
+      "level": "menengah",
+      "competency": "Mengurutkan langkah membayar zakat fitrah",
+      "question_type": "ordering",
+      "question_text": "Urutkan langkah membayar zakat fitrah berikut!",
+      "options": [
+        { "value": "A", "label": "Menakar beras sesuai jumlah anggota keluarga" },
+        { "value": "B", "label": "Berniat, lalu menyerahkan beras kepada amil" },
+        { "value": "C", "label": "Amil membagikan beras kepada fakir miskin" }
+      ]
+    },
+    {
+      "id": "fq4-h1",
+      "level": "hots",
+      "competency": "Memutuskan tindakan terkait batas waktu zakat fitrah",
+      "question_type": "single_choice",
+      "stimulus": {
+        "title": "Malam Takbiran",
+        "text": "Malam takbiran, Pak Rudi baru ingat belum membayar zakat fitrah. Shalat Idul Fitri akan dimulai besok pukul 06.30."
+      },
+      "question_text": "Apa yang sebaiknya dilakukan Pak Rudi?",
+      "options": [
+        { "value": "A", "label": "Segera membayar sebelum shalat Idul Fitri dimulai" },
+        { "value": "B", "label": "Membayar minggu depan saja" },
+        { "value": "C", "label": "Tidak perlu membayar karena Ramadhan sudah berakhir" }
+      ]
+    },
+    {
+      "id": "fq4-h2",
+      "level": "hots",
+      "competency": "Mengidentifikasi bentuk-bentuk sedekah",
+      "question_type": "multiple_choice",
+      "stimulus": {
+        "title": "Sedekah Tidak Selalu Uang",
+        "text": "Rasulullah ﷺ mengajarkan bahwa banyak perbuatan baik bernilai sedekah, bukan hanya memberi uang."
+      },
+      "question_text": "Manakah yang termasuk sedekah? Pilih SEMUA jawaban yang benar.",
+      "options": [
+        { "value": "A", "label": "Tersenyum kepada teman" },
+        { "value": "B", "label": "Menyingkirkan duri dari jalan" },
+        { "value": "C", "label": "Memberi makanan kepada tetangga yang lapar" },
+        { "value": "D", "label": "Memberi sambil mengungkit-ungkitnya di depan orang banyak" }
+      ]
+    },
+    {
+      "id": "fq4-h3",
+      "level": "hots",
+      "competency": "Menilai keikhlasan dalam berinfak",
+      "question_type": "single_choice",
+      "stimulus": {
+        "title": "Kotak Infak Masjid",
+        "text": "Rina memasukkan Rp2.000 ke kotak infak diam-diam karena ikhlas. Doni memasukkan Rp20.000 sambil berteriak agar semua orang melihat."
+      },
+      "question_text": "Menurut ajaran Islam, pernyataan mana yang paling tepat?",
+      "options": [
+        { "value": "A", "label": "Doni lebih baik karena uangnya lebih banyak" },
+        { "value": "B", "label": "Infak Rina bernilai baik karena ikhlas; Allah menilai niat, bukan jumlahnya" },
+        { "value": "C", "label": "Keduanya sama saja karena sama-sama memberi" }
+      ]
+    }
+  ]
+}

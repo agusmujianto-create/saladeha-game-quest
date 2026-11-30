@@ -1,61 +1,142 @@
 import { useEffect, useState } from "react";
-import { WORLDS, type WorldDef } from "../content/worlds";
+import { LEVEL_INFO, PACKAGES, WORLDS, questsFor, type PackageDef } from "../content/catalog";
 import { artUrl } from "../game/art/manifest";
 import type { QuestState } from "../state/quest";
 import type { AnswerQueue } from "../exam/AnswerQueue";
+import type { ExamResult, Level } from "../exam/types";
 import { MuteButton } from "./Overlays";
 
-type Status = "locked" | "open" | "progress" | "done";
+export const progressKey = (pkg: string, level: Level) => `${pkg}:${level}`;
 
-function statusOf(w: WorldDef, progress: Record<string, QuestState>): Status {
-  const s = progress[w.quest.id];
+// ---------- daftar ujian ----------
+
+export function ExamSelect(props: {
+  grade: number;
+  onGrade: (g: number) => void;
+  progress: Record<string, QuestState>;
+  results: Record<string, ExamResult>;
+  onOpen: (pkg: PackageDef) => void;
+}) {
+  const { grade, onGrade, progress, results, onOpen } = props;
+  const list = PACKAGES.filter((p) => p.grade === grade);
+  return (
+    <div className="screen map-screen">
+      <div className="map">
+        <h2 className="map-title">Pilih Ujian</h2>
+        <div className="grade-tabs" role="tablist">
+          {[1, 2, 3, 4, 5, 6].map((g) => {
+            const has = PACKAGES.some((p) => p.grade === g);
+            return (
+              <button key={g} role="tab" aria-selected={g === grade} className={`grade-tab ${g === grade ? "on" : ""}`} disabled={!has} onClick={() => onGrade(g)} title={has ? "" : "Soal belum tersedia"}>
+                Kelas {g}
+              </button>
+            );
+          })}
+        </div>
+        <div className="map-worlds">
+          {list.map((pkg) => {
+            const done = pkg.levels.filter((l) => progress[progressKey(pkg.package_id, l.level)]?.finished).length;
+            const res = results[pkg.package_id];
+            const world = WORLDS[pkg.world];
+            return (
+              <div key={pkg.package_id} className={`world-card ${res ? "st-done" : ""}`}>
+                <div className="world-emoji">{world.emoji}</div>
+                <div className="world-name">
+                  {pkg.title} Kelas {pkg.grade}
+                </div>
+                <div className="world-theme">
+                  {world.name} · {pkg.questions.length} tantangan · {pkg.duration_minutes} menit
+                </div>
+                <div className="level-dots">
+                  {pkg.levels.map((l) => (
+                    <span key={l.level} className={progress[progressKey(pkg.package_id, l.level)]?.finished ? "on" : ""}>
+                      {LEVEL_INFO[l.level].stars}
+                    </span>
+                  ))}
+                </div>
+                <span className={`world-status ${res ? "s-done" : done ? "s-progress" : ""}`}>
+                  {res ? `✔ Selesai · nilai ${res.score}` : done ? `${done}/3 level selesai` : "Belum dimulai"}
+                </span>
+                <button className="btn-primary" onClick={() => onOpen(pkg)}>
+                  {res ? "Lihat Hasil" : done ? "Lanjutkan" : "Mulai"}
+                </button>
+                <p className="draft-note">{pkg.review_status}</p>
+              </div>
+            );
+          })}
+        </div>
+        {!list.length && <p className="map-hint">Soal untuk kelas ini belum tersedia di prototype.</p>}
+      </div>
+      <MuteButton />
+    </div>
+  );
+}
+
+// ---------- peta level dalam satu paket ----------
+
+export type LevelStatus = "locked" | "open" | "progress" | "done";
+
+export function levelStatus(pkg: PackageDef, level: Level, progress: Record<string, QuestState>): LevelStatus {
+  const s = progress[progressKey(pkg.package_id, level)];
   if (s?.finished) return "done";
   if (s && s.stepIndex > 0) return "progress";
-  if (w.requires && !progress[w.requires]?.finished) return "locked";
+  const i = pkg.levels.findIndex((l) => l.level === level);
+  // Di UAS level berikutnya terbuka setelah level sebelumnya SELESAI (bukan lulus).
+  if (i > 0 && !progress[progressKey(pkg.package_id, pkg.levels[i - 1].level)]?.finished) return "locked";
   return "open";
 }
 
-const LABEL: Record<Status, string> = { locked: "🔒 Terkunci", open: "Tersedia", progress: "Sedang berjalan", done: "✔ Selesai" };
+const STATUS_LABEL: Record<LevelStatus, string> = { locked: "🔒 Terkunci", open: "Terbuka", progress: "Sedang berjalan", done: "✔ Selesai" };
 
-export function WorldMap(props: {
+export function LevelMap(props: {
+  pkg: PackageDef;
   look: "boy" | "girl";
   progress: Record<string, QuestState>;
   queue: AnswerQueue;
-  totalQuestions: number;
-  onEnter: (w: WorldDef) => void;
+  onEnter: (level: Level) => void;
   onSubmit: () => void;
+  onBack: () => void;
 }) {
-  const { look, progress, queue, totalQuestions, onEnter, onSubmit } = props;
+  const { pkg, look, progress, queue, onEnter, onSubmit, onBack } = props;
   const [, force] = useState(0);
   useEffect(() => queue.subscribe(() => force((n) => n + 1)), [queue]);
   const [confirm, setConfirm] = useState(false);
 
-  const xp = Object.values(progress).reduce((n, s) => n + s.xp, 0);
-  const allDone = WORLDS.every((w) => progress[w.quest.id]?.finished);
+  const levels = questsFor(pkg);
+  const xp = levels.reduce((n, l) => n + (progress[progressKey(pkg.package_id, l.level)]?.xp ?? 0), 0);
+  const allDone = levels.every((l) => levelStatus(pkg, l.level, progress) === "done");
   const answered = queue.locked.size;
+  const total = pkg.questions.length;
+  const world = WORLDS[pkg.world];
 
   return (
     <div className="screen map-screen">
       <div className="map">
-        <h2 className="map-title">Peta Dunia Salamdeha</h2>
-        <div className="map-route" aria-hidden />
-        <div className="map-worlds">
-          {WORLDS.map((w, i) => {
-            const st = statusOf(w, progress);
-            const s = progress[w.quest.id];
-            const pct = s ? Math.round((s.stepIndex / w.quest.steps.length) * 100) : 0;
+        <h2 className="map-title">
+          {world.emoji} {pkg.title} Kelas {pkg.grade}
+        </h2>
+        <div className="level-path">
+          {levels.map(({ level, quest }, i) => {
+            const st = levelStatus(pkg, level, progress);
+            const info = LEVEL_INFO[level];
+            const s = progress[progressKey(pkg.package_id, level)];
+            const pct = s ? Math.round((s.stepIndex / quest.steps.length) * 100) : 0;
+            const n = pkg.questions.filter((q) => q.level === level).length;
             return (
-              <div key={w.id} className={`world-card world-${i} st-${st}`}>
-                <div className="world-emoji">{w.emoji}</div>
-                <div className="world-name">{w.name}</div>
-                <div className="world-theme">{w.theme}</div>
-                <div className="world-quest">Misi: {w.quest.title}</div>
+              <div key={level} className={`world-card level-card lv-${level} st-${st}`}>
+                <div className="level-num">Level {i + 1}</div>
+                <div className="world-emoji">{info.stars}</div>
+                <div className="world-name">{info.name}</div>
+                <div className="world-theme">
+                  {info.desc} · {n} soal
+                </div>
+                <div className="world-quest">Misi: {quest.title}</div>
                 <div className="hud-progress">
                   <i style={{ width: `${pct}%` }} />
                 </div>
-                <span className={`world-status s-${st}`}>{LABEL[st]}</span>
-                <button className="btn-primary" disabled={st === "locked"} onClick={() => onEnter(w)}>
-                  {st === "done" ? "Kunjungi Lagi" : st === "progress" ? "Lanjutkan" : st === "locked" ? "Selesaikan misi sebelumnya" : "Masuk"}
+                <span className={`world-status s-${st}`}>{STATUS_LABEL[st]}</span>
+                <button className="btn-primary" disabled={st === "locked"} onClick={() => onEnter(level)}>
+                  {st === "done" ? "Kunjungi Lagi" : st === "progress" ? "Lanjutkan" : st === "locked" ? "Selesaikan level sebelumnya" : "Masuk"}
                 </button>
               </div>
             );
@@ -67,15 +148,18 @@ export function WorldMap(props: {
           <div className="map-stats">
             <b>⭐ {xp} XP</b>
             <span>
-              Jawaban: {answered}/{totalQuestions}
+              Jawaban: {answered}/{total}
               {queue.pending > 0 ? " · menyimpan…" : " · tersimpan"}
             </span>
           </div>
+          <button className="btn-ghost map-back" onClick={onBack}>
+            ← Daftar Ujian
+          </button>
           <button className="btn-primary map-submit" disabled={!allDone} onClick={() => setConfirm(true)}>
-            📨 Kumpulkan Jawaban UAS
+            📨 Kumpulkan Jawaban
           </button>
         </div>
-        {!allDone && <p className="map-hint">Selesaikan semua misi untuk mengumpulkan jawaban UAS.</p>}
+        {!allDone && <p className="map-hint">Selesaikan ketiga level untuk mengumpulkan jawaban.</p>}
       </div>
 
       {confirm && (
@@ -83,7 +167,7 @@ export function WorldMap(props: {
           <div className="panel">
             <h2>Kumpulkan jawaban?</h2>
             <p>
-              Kamu sudah menjawab {answered} dari {totalQuestions} tantangan. Setelah dikumpulkan, jawaban tidak bisa diubah lagi.
+              Kamu sudah menjawab {answered} dari {total} tantangan. Setelah dikumpulkan, jawaban tidak bisa diubah lagi.
             </p>
             <button className="btn-primary" onClick={onSubmit}>
               Ya, Kumpulkan

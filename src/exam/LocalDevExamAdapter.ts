@@ -1,5 +1,5 @@
-import questionsFile from "../content/exam-package.json";
-import answerKey from "../content/dev-answer-key.json";
+import devKeys from "../content/dev-keys/dev-keys.json";
+import { PACKAGES } from "../content/catalog";
 import { scoreExam, type KeyedQuestion } from "./scoring";
 import type { AnswerPayload, ExamAdapter, ExamResult, ExamSession, PublicQuestion } from "./types";
 
@@ -8,22 +8,25 @@ import type { AnswerPayload, ExamAdapter, ExamResult, ExamSession, PublicQuestio
  * agar game bisa dikembangkan tanpa backend. Kunci jawaban hanya
  * dipakai di finalize(), tidak pernah dikembalikan ke UI.
  *
- * Simulasi jaringan: latensi acak dan kegagalan sesekali, supaya
- * alur "menyimpan / gagal / coba lagi" ikut teruji.
+ * Satu sesi per paket. Urutan opsi soal mengurutkan diacak sekali per
+ * sesi (di produksi: dilakukan dan disimpan oleh server).
+ * Simulasi jaringan: latensi acak dan kegagalan sesekali.
  */
 
-const STORAGE = "sq-dev-session";
+const PREFIX = "sq-dev-session:";
 
 interface Stored {
   session_id: string;
+  package_id: string;
+  questions: PublicQuestion[];
   answers: Record<string, AnswerPayload>;
   seenKeys: string[];
   graded?: ExamResult;
 }
 
-function load(): Stored | null {
+function load(packageId: string): Stored | null {
   try {
-    const raw = localStorage.getItem(STORAGE);
+    const raw = localStorage.getItem(PREFIX + packageId);
     return raw ? (JSON.parse(raw) as Stored) : null;
   } catch {
     return null;
@@ -32,16 +35,35 @@ function load(): Stored | null {
 
 function save(s: Stored) {
   try {
-    localStorage.setItem(STORAGE, JSON.stringify(s));
+    localStorage.setItem(PREFIX + s.package_id, JSON.stringify(s));
   } catch {
     /* mode privat: sesi tetap jalan di memori */
   }
 }
 
+/** Acak deterministik dari teks (seed = id sesi + id soal). */
+function shuffled<T>(items: T[], seedText: string): T[] {
+  let seed = 0;
+  for (const ch of seedText) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  // Jangan pernah menyajikan urutan yang sudah benar.
+  if (a.every((x, i) => x === items[i]) && a.length > 1) a.push(a.shift()!);
+  return a;
+}
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const KEYS = devKeys.keys as Record<string, { correct: string | string[] }>;
 
 export class LocalDevExamAdapter implements ExamAdapter {
-  private mem: Stored | null = null;
+  private mem = new Map<string, Stored>();
   constructor(private opts: { failRate?: number } = {}) {}
 
   private async network() {
@@ -49,27 +71,32 @@ export class LocalDevExamAdapter implements ExamAdapter {
     if (Math.random() < (this.opts.failRate ?? 0)) throw new Error("Jaringan terputus (simulasi)");
   }
 
+  private bySession(sessionId: string): Stored {
+    for (const s of this.mem.values()) if (s.session_id === sessionId) return s;
+    throw new Error("Sesi tidak valid");
+  }
+
   async start(packageId: string): Promise<ExamSession> {
     await this.network();
-    if (packageId !== questionsFile.package_id) throw new Error("Paket tidak ditemukan");
-    const existing = this.mem ?? load();
-    const s: Stored = existing ?? { session_id: crypto.randomUUID(), answers: {}, seenKeys: [] };
-    this.mem = s;
+    const pkg = PACKAGES.find((p) => p.package_id === packageId);
+    if (!pkg) throw new Error("Paket tidak ditemukan");
+    let s = this.mem.get(packageId) ?? load(packageId);
+    if (!s) {
+      const session_id = crypto.randomUUID();
+      const questions = pkg.questions.map((q) => (q.question_type === "ordering" ? { ...q, options: shuffled(q.options, session_id + q.id) } : q));
+      s = { session_id, package_id: packageId, questions, answers: {}, seenKeys: [] };
+    }
+    this.mem.set(packageId, s);
     save(s);
-    return {
-      session_id: s.session_id,
-      status: s.graded ? "graded" : "in_progress",
-      questions: questionsFile.questions as PublicQuestion[],
-      saved_answers: { ...s.answers },
-    };
+    return { session_id: s.session_id, package_id: packageId, status: s.graded ? "graded" : "in_progress", questions: s.questions, saved_answers: { ...s.answers } };
   }
 
   async submitAnswer(sessionId: string, questionId: string, answer: AnswerPayload, idempotencyKey: string) {
     await this.network();
-    const s = this.mem;
-    if (!s || s.session_id !== sessionId) throw new Error("Sesi tidak valid");
+    const s = this.bySession(sessionId);
     if (s.graded) throw new Error("Ujian sudah difinalisasi");
-    if (!questionsFile.questions.some((q) => q.id === questionId)) throw new Error("Soal bukan bagian paket");
+    if (!s.questions.some((q) => q.id === questionId)) throw new Error("Soal bukan bagian paket");
+    if (s.answers[questionId] && !s.seenKeys.includes(idempotencyKey)) throw new Error("Jawaban sudah terkunci");
     if (!s.seenKeys.includes(idempotencyKey)) {
       s.answers[questionId] = answer;
       s.seenKeys.push(idempotencyKey);
@@ -80,24 +107,20 @@ export class LocalDevExamAdapter implements ExamAdapter {
 
   async finalize(sessionId: string): Promise<ExamResult> {
     await this.network();
-    const s = this.mem;
-    if (!s || s.session_id !== sessionId) throw new Error("Sesi tidak valid");
+    const s = this.bySession(sessionId);
     if (s.graded) return s.graded;
-    const keyed: KeyedQuestion[] = questionsFile.questions.map((q) => {
-      const k = (answerKey.keys as Record<string, { correct: string; weight: number }>)[q.id];
-      return { id: q.id, subject: q.subject as KeyedQuestion["subject"], correct: k.correct, weight: k.weight };
-    });
-    s.graded = scoreExam(keyed, s.answers);
+    const pkg = PACKAGES.find((p) => p.package_id === s.package_id)!;
+    const keyed: KeyedQuestion[] = s.questions.map((q) => ({ id: q.id, level: q.level, question_type: q.question_type, correct: KEYS[q.id].correct }));
+    s.graded = scoreExam(keyed, s.answers, pkg.scoring_config);
     save(s);
     return s.graded;
   }
 
-  /** Khusus dev: mulai ulang dari awal. */
+  /** Khusus dev: hapus semua sesi & progres. */
   reset() {
-    this.mem = null;
+    this.mem.clear();
     try {
-      localStorage.removeItem(STORAGE);
-      localStorage.removeItem("sq-dev-progress");
+      for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX) || k.startsWith("sq-dev-progress")) localStorage.removeItem(k);
     } catch {
       /* abaikan */
     }

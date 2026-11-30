@@ -1,0 +1,125 @@
+{
+  "id": "forest-l3",
+  "title": "Peneliti Muda",
+  "base_effects": [
+    "pump:on",
+    "forest:bloom"
+  ],
+  "intro": "Hutan sudah hijau kembali. Sekarang warga hutan butuh peneliti muda untuk memecahkan masalah. Baca setiap cerita dan data dengan teliti.",
+  "xp_per_step": 50,
+  "xp_completion_bonus": 100,
+  "npcs": [
+    {
+      "id": "guardian",
+      "name": "Pak Rimba",
+      "look": "guardian",
+      "x": 520,
+      "y": 640
+    },
+    {
+      "id": "engineer",
+      "name": "Kak Insinyur",
+      "look": "engineer",
+      "x": 1060,
+      "y": 470
+    },
+    {
+      "id": "farmer",
+      "name": "Bu Tani",
+      "look": "farmer",
+      "x": 1600,
+      "y": 960
+    }
+  ],
+  "objects": [
+    {
+      "id": "solar",
+      "kind": "solar-dirty",
+      "label": "Lihat panel surya",
+      "x": 1290,
+      "y": 420
+    },
+    {
+      "id": "pump",
+      "kind": "pump",
+      "label": "Lihat pompa air",
+      "x": 1290,
+      "y": 640
+    },
+    {
+      "id": "plot",
+      "kind": "plot-bare",
+      "label": "Lihat lahan",
+      "x": 880,
+      "y": 880
+    }
+  ],
+  "steps": [
+    {
+      "id": "g1",
+      "kind": "talk",
+      "target": "engineer",
+      "objective": "Temui Kak Insinyur",
+      "dialog": [
+        {
+          "speaker": "engineer",
+          "text": "Explorer, Kakak punya data percobaan. Bantu Kakak menarik kesimpulan!"
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "engineer",
+          "text": "Analisis yang bagus. Bu Tani butuh bantuanmu."
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "kind": "talk",
+      "target": "farmer",
+      "objective": "Kunjungi Bu Tani",
+      "dialog": [
+        {
+          "speaker": "farmer",
+          "text": "Ibu bingung memilih cara yang tepat. Coba pikirkan."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "farmer",
+          "text": "Masuk akal sekali! Pak Rimba menunggumu."
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "kind": "talk",
+      "target": "guardian",
+      "objective": "Temui Pak Rimba",
+      "dialog": [
+        {
+          "speaker": "guardian",
+          "text": "Tantangan terakhir paling sulit. Bismillah!"
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "guardian",
+          "text": "Kamu Peneliti Muda sejati. Level HOTS selesai!"
+        }
+      ]
+    }
+  ],
+  "idle": {
+    "guardian": "Hutan adalah amanah dari Allah untuk kita jaga.",
+    "engineer": "Ilmu teknik membantu kita memanfaatkan energi dengan bijak.",
+    "farmer": "Air yang cukup membuat kebun subur.",
+    "solar": "Panel surya bersih dan berkilau.",
+    "pump": "Pompa air tenaga surya.",
+    "plot": "Pohon-pohon muda tumbuh subur.",
+    "sapling": "Bibit pohon. Nanti dikumpulkan, ya."
+  }
+}

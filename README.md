@@ -16,13 +16,31 @@ npm run build
 
 ## Isi prototype
 
-Peta dunia dengan dua dunia dan satu paket UAS gabungan (11 soal: 5 Diniyah, 6 Sains).
-Nilai dihitung sekali, setelah semua misi selesai dan siswa menekan **Kumpulkan Jawaban UAS**.
+Game berjenjang: **kelas 1–6 × mapel × 3 level**. Prototype berisi contoh **kelas 4**:
 
-| Dunia | Misi | Alur |
-|---|---|---|
-| 🕌 Islamic Village | The Lost River (6 soal) | Pak Imam → Kak Ilmuwan → 3 sampah → pilah sampah → saringan (sungai jernih, kebun hijau) → Pak Imam → Bu Aminah |
-| 🌳 Science Forest (terbuka setelah misi 1) | Hutan yang Layu (5 soal) | Pak Rimba → Kak Insinyur → bersihkan panel surya (kolam terisi) → 3 bibit → tanam (hutan menghijau) → Bu Tani → Pak Rimba |
+| Paket | Dunia | ⭐ Penjelajah (mudah) | ⭐⭐ Penolong (menengah) | ⭐⭐⭐ Pemecah Masalah (HOTS) |
+|---|---|---|---|---|
+| UAS Fiqih Kelas 4 | 🕌 Islamic Village | Menjelang Hari Raya · 4 soal | The Lost River · 4 soal | Musyawarah Desa · 3 soal |
+| UAS IPAS Kelas 4 | 🌳 Science Forest | Mengenal Hutan · 4 soal | Hutan yang Layu · 4 soal | Peneliti Muda · 3 soal |
+
+Soal kedua paket adalah **draf** yang wajib diperiksa guru mapel sebelum dipakai.
+
+Aturan:
+- Satu paket = satu mapel per hari ujian; satu sesi ujian per paket.
+- Level berikutnya terbuka setelah level sebelumnya **selesai** (bukan lulus) — semua siswa mengerjakan ketiga level.
+- Nilai = Σ(% benar level × bobot) / Σ bobot. Bobot dari `scoring_config` paket: mudah 40, menengah 30, HOTS 20, proses 10.
+  Komponen *proses* belum diukur, jadi bobotnya dikeluarkan dan sisanya dinormalisasi (ditulis di layar hasil).
+- Mengurutkan dan jawaban ganda dinilai utuh (tanpa nilai parsial). Urutan opsi soal mengurutkan diacak per sesi oleh server.
+- Profil jenjang (`gradeProfile`): kelas 1–2 soal dibacakan otomatis dan huruf lebih besar.
+
+Tipe soal: pilihan tunggal, benar/salah, pilih gambar, **mengurutkan** (tombol ▲▼, ramah layar sentuh),
+**jawaban ganda**, dan **stimulus** (bacaan/tabel) untuk soal HOTS.
+
+### Menambah kelas / mapel baru (tanpa mengubah kode game)
+
+1. Buat `src/content/packages/<id>.json` (contoh: `k4-fiqih.json`): kelas, mapel, dunia, bobot, daftar level→misi, soal dengan `level`.
+2. Pastikan jumlah soal tiap level = jumlah slot (`ask`) di misi levelnya. Tes `npm test` memeriksa ini otomatis.
+3. Daftarkan paket di `src/content/catalog.ts`. Misi bisa dipakai ulang lintas mapel karena soalnya diisi lewat slot.
 
 Suara: efek suara + suasana alam (aliran air, angin, burung) disintesis dengan Web Audio,
 tanpa file audio dan **tanpa musik instrumen**. Ada tombol 🔊/🔇.
@@ -41,8 +59,10 @@ src/
   game/bridge.ts          kontrak event bertipe React <-> Phaser (tanpa global)
   game/scenes/            BootScene (muat aset), WorldScene (dasar semua dunia),
                           LostRiverScene, ScienceForestScene
-  content/worlds.ts       daftar dunia, urutan buka-kunci
-  components/WorldMap.tsx peta dunia + kumpulkan UAS
+  content/catalog.ts      dunia, misi, paket, info level, profil jenjang
+  content/packages/       paket UAS per kelas & mapel (soal tanpa kunci)
+  content/quests/         misi per level, berisi slot tantangan (ask)
+  components/WorldMap.tsx daftar ujian per kelas + peta 3 level + kumpulkan
   audio/sound.ts          efek suara & suasana alam (Web Audio)
   game/entities/Player.ts
   game/art/               aset SVG sementara + manifest (kunci tekstur = kontrak)
@@ -56,13 +76,13 @@ src/
 
 ## ⚠️ Sebelum dipakai untuk ujian sungguhan
 
-`LocalDevExamAdapter` menyimpan **kunci jawaban di bundle browser** (`content/dev-answer-key.json`).
+`LocalDevExamAdapter` menyimpan **kunci jawaban di bundle browser** (`content/dev-keys/dev-keys.json`).
 Itu hanya untuk pengembangan. Untuk ujian:
 
 1. Buat tabel + RPC Supabase (`quest_start`, `quest_submit_answer`, `quest_finalize`) di repo `salamdeha`,
    kunci jawaban hanya dibaca fungsi `SECURITY DEFINER`.
 2. Tulis `SupabaseExamAdapter` yang memanggil RPC tersebut, ganti `adapter` di `App.tsx`.
-3. Hapus `dev-answer-key.json` dan `LocalDevExamAdapter` dari build produksi.
+3. Hapus `dev-keys/` dan `LocalDevExamAdapter` dari build produksi.
 4. Login siswa: kode kelas + pilih nama + PIN (siswa SD tidak punya akun email).
 
 Adapter dev sengaja mensimulasikan jaringan putus (15%) agar alur "mencoba lagi" teruji.

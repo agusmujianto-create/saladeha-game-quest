@@ -1,0 +1,120 @@
+{
+  "id": "village-l3",
+  "title": "Musyawarah Desa",
+  "base_effects": [
+    "river:clean"
+  ],
+  "intro": "Sungai sudah jernih, tapi warga punya beberapa masalah yang perlu dipikirkan baik-baik. Baca setiap cerita dengan teliti sebelum menjawab.",
+  "xp_per_step": 50,
+  "xp_completion_bonus": 100,
+  "npcs": [
+    {
+      "id": "imam",
+      "name": "Pak Imam",
+      "look": "imam",
+      "x": 520,
+      "y": 470
+    },
+    {
+      "id": "scientist",
+      "name": "Kak Ilmuwan",
+      "look": "scientist",
+      "x": 1420,
+      "y": 640
+    },
+    {
+      "id": "aminah",
+      "name": "Bu Aminah",
+      "look": "villager",
+      "x": 360,
+      "y": 1010
+    }
+  ],
+  "objects": [
+    {
+      "id": "bin",
+      "kind": "bin",
+      "label": "Lihat tempat sampah",
+      "x": 1540,
+      "y": 760
+    },
+    {
+      "id": "filter",
+      "kind": "filter",
+      "label": "Lihat saringan air",
+      "x": 1240,
+      "y": 820
+    }
+  ],
+  "steps": [
+    {
+      "id": "c1",
+      "kind": "talk",
+      "target": "imam",
+      "objective": "Temui Pak Imam untuk musyawarah",
+      "dialog": [
+        {
+          "speaker": "imam",
+          "text": "Explorer, warga sedang bermusyawarah. Ada masalah yang butuh pemikiranmu."
+        },
+        {
+          "speaker": "imam",
+          "text": "Baca ceritanya dengan teliti, ya."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "imam",
+          "text": "Pendapat yang bagus. Bu Aminah juga punya masalah."
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "kind": "talk",
+      "target": "aminah",
+      "objective": "Temui Bu Aminah",
+      "dialog": [
+        {
+          "speaker": "aminah",
+          "text": "Ibu butuh pertimbanganmu untuk masalah ini."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "aminah",
+          "text": "Terima kasih. Kak Ilmuwan menunggu di seberang jembatan."
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "kind": "talk",
+      "target": "scientist",
+      "objective": "Temui Kak Ilmuwan",
+      "dialog": [
+        {
+          "speaker": "scientist",
+          "text": "Masalah terakhir ini paling menantang. Pikirkan baik-baik!"
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "scientist",
+          "text": "Luar biasa! Kamu Pemecah Masalah sejati. Level HOTS selesai!"
+        }
+      ]
+    }
+  ],
+  "idle": {
+    "imam": "Semangat, Explorer. Bismillah!",
+    "scientist": "Ilmu dipakai untuk memperbaiki, bukan merusak.",
+    "aminah": "Semoga Allah memudahkan urusanmu.",
+    "bin": "Tempat sampah desa.",
+    "filter": "Stasiun saringan air sungai.",
+    "trash": "Ada sampah di sini. Mungkin nanti perlu dibersihkan."
+  }
+}

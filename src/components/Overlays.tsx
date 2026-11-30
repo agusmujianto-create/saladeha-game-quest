@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { artUrl } from "../game/art/manifest";
 import type { DialogLine } from "../state/quest";
-import type { ExamResult, PublicQuestion } from "../exam/types";
+import type { ExamResult, Level, PublicQuestion } from "../exam/types";
 import type { SaveStatus } from "../exam/AnswerQueue";
-import type { WorldDef } from "../content/worlds";
+import { LEVEL_INFO } from "../content/catalog";
 import { sound } from "../audio/sound";
 
 // ---------- suara (kelas bawah) ----------
@@ -99,42 +99,158 @@ export function DialogBox({
 
 // ---------- soal ----------
 
-const SUBJECT_LABEL = { diniyah: "Diniyah", science: "Sains" } as const;
+const TYPE_HINT: Partial<Record<PublicQuestion["question_type"], string>> = {
+  multiple_choice: "Pilih SEMUA jawaban yang benar.",
+  ordering: "Gunakan tombol ▲ ▼ untuk menyusun urutan dari atas ke bawah.",
+};
 
-export function QuestionPanel({ q, index, total, onSubmit }: { q: PublicQuestion; index: number; total: number; onSubmit: (value: string) => void }) {
-  const [sel, setSel] = useState<string | null>(null);
-  const isImage = q.question_type === "image_choice";
-  const isTF = q.question_type === "true_false";
-  const audio = useMemo(() => [q.question_text, ...q.options.map((o, n) => `${isTF ? "" : `Pilihan ${n + 1}, `}${o.label}`)].join(". "), [q, isTF]);
+export function QuestionPanel(props: {
+  q: PublicQuestion;
+  index: number;
+  total: number;
+  subjectLabel: string;
+  levelLabel: string;
+  autoRead: boolean;
+  large: boolean;
+  onSubmit: (value: string | string[]) => void;
+}) {
+  const { q, index, total, subjectLabel, levelLabel, autoRead, large, onSubmit } = props;
+  const type = q.question_type;
+  const isImage = type === "image_choice";
+  const isTF = type === "true_false";
+  const isMulti = type === "multiple_choice";
+  const isOrder = type === "ordering";
+
+  const [single, setSingle] = useState<string | null>(null);
+  const [multi, setMulti] = useState<string[]>([]);
+  const [order, setOrder] = useState<string[]>(() => q.options.map((o) => o.value));
+  const [touched, setTouched] = useState(false);
+
+  const label = (v: string) => q.options.find((o) => o.value === v)?.label ?? v;
+  const audio = useMemo(() => {
+    const parts: string[] = [];
+    if (q.stimulus?.title) parts.push(q.stimulus.title);
+    if (q.stimulus?.text) parts.push(q.stimulus.text);
+    parts.push(q.question_text);
+    q.options.forEach((o, n) => parts.push(`${isTF ? "" : `Pilihan ${n + 1}, `}${o.label}`));
+    return parts.join(". ");
+  }, [q, isTF]);
+
+  useEffect(() => {
+    if (autoRead) speak(audio);
+  }, [autoRead, audio]);
+
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= order.length) return;
+    sound.play("select");
+    setTouched(true);
+    setOrder((o) => {
+      const a = [...o];
+      [a[i], a[j]] = [a[j], a[i]];
+      return a;
+    });
+  };
+
+  const ready = isOrder ? touched : isMulti ? multi.length > 0 : single !== null;
+  const submit = () => {
+    if (!ready) return;
+    onSubmit(isOrder ? order : isMulti ? q.options.map((o) => o.value).filter((v) => multi.includes(v)) : single!);
+  };
 
   return (
     <div className="modal-wrap">
-      <div className="question">
+      <div className={`question ${large ? "q-large" : ""}`}>
         <div className="q-head">
-          <span className={`chip chip-${q.subject}`}>{SUBJECT_LABEL[q.subject]}</span>
-          <span className="q-count">Tantangan {index} dari {total}</span>
+          <span className="chip chip-subject">{subjectLabel}</span>
+          <span className={`chip chip-level lv-${q.level}`}>{levelLabel}</span>
+          <span className="q-count">
+            Tantangan {index} dari {total}
+          </span>
         </div>
+
+        {q.stimulus && (
+          <div className="stimulus">
+            {q.stimulus.title && <div className="stim-title">📜 {q.stimulus.title}</div>}
+            {q.stimulus.text && <p>{q.stimulus.text}</p>}
+            {q.stimulus.image && <img src={artUrl(q.stimulus.image)} alt="" />}
+            {q.stimulus.table && (
+              <table>
+                <thead>
+                  <tr>
+                    {q.stimulus.table[0].map((h) => (
+                      <th key={h}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {q.stimulus.table.slice(1).map((row) => (
+                    <tr key={row.join("|")}>
+                      {row.map((c, i) => (
+                        <td key={i}>{c}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+
         <div className="q-text">
           <p>{q.question_text}</p>
           <SpeakBtn text={audio} />
         </div>
-        <div className={`options ${isImage ? "options-img" : ""} ${isTF ? "options-tf" : ""}`}>
-          {q.options.map((o) => (
-            <button key={o.value} className={`option ${sel === o.value ? "selected" : ""} ${isTF ? `tf-${o.value}` : ""}`}
-              onClick={() => {
-                sound.play("select");
-                setSel(o.value);
-              }}
-            >
-              {o.image && <img src={artUrl(o.image)} alt="" />}
-              <span>{isTF ? (o.value === "true" ? "✔ " : "✘ ") : ""}{o.label}</span>
-            </button>
-          ))}
-        </div>
-        <button className="btn-primary" disabled={!sel} onClick={() => sel && onSubmit(sel)}>
+        {TYPE_HINT[type] && <p className="q-hint">{TYPE_HINT[type]}</p>}
+
+        {isOrder ? (
+          <ol className="order-list">
+            {order.map((v, i) => (
+              <li key={v} className="order-item">
+                <span className="order-num">{i + 1}</span>
+                <span className="order-label">{label(v)}</span>
+                <span className="order-btns">
+                  <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Naikkan">
+                    ▲
+                  </button>
+                  <button onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label="Turunkan">
+                    ▼
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className={`options ${isImage ? "options-img" : ""} ${isTF ? "options-tf" : ""}`}>
+            {q.options.map((o) => {
+              const on = isMulti ? multi.includes(o.value) : single === o.value;
+              return (
+                <button
+                  key={o.value}
+                  className={`option ${on ? "selected" : ""}`}
+                  aria-pressed={on}
+                  onClick={() => {
+                    sound.play("select");
+                    if (isMulti) setMulti((m) => (m.includes(o.value) ? m.filter((x) => x !== o.value) : [...m, o.value]));
+                    else setSingle(o.value);
+                  }}
+                >
+                  {isMulti && <span className="check">{on ? "☑" : "☐"}</span>}
+                  {o.image && <img src={artUrl(o.image)} alt="" />}
+                  <span>
+                    {isTF ? (o.value === "true" ? "✔ " : "✘ ") : ""}
+                    {o.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <button className="btn-primary" disabled={!ready} onClick={submit}>
           Kirim Jawaban
         </button>
-        <p className="q-note">Jawaban tidak bisa diubah setelah dikirim.</p>
+        <p className="q-note">{isOrder && !touched ? "Susun dulu urutannya, lalu kirim." : "Jawaban tidak bisa diubah setelah dikirim."}</p>
       </div>
     </div>
   );
@@ -185,14 +301,14 @@ export function Toast({ text }: { text: string }) {
 
 // ---------- hasil ----------
 
-export function ResultPanel({ result, xp, onRestart }: { result: ExamResult; xp: number; onRestart: () => void }) {
+export function ResultPanel({ result, xp, title, onBack }: { result: ExamResult; xp: number; title: string; onBack: () => void }) {
   return (
     <div className="modal-wrap">
       <div className="result">
         <Confetti />
         <div className="result-badge">🏆</div>
-        <h2>UAS Selesai!</h2>
-        <p className="result-sub">Semua misi sudah kamu selesaikan</p>
+        <h2>{title} Selesai!</h2>
+        <p className="result-sub">Ketiga level sudah kamu selesaikan</p>
         <div className="result-grid">
           <div className="result-card">
             <div className="result-num">{result.score}</div>
@@ -205,32 +321,43 @@ export function ResultPanel({ result, xp, onRestart }: { result: ExamResult; xp:
         </div>
         <div className="result-break">
           {result.breakdown.map((b) => (
-            <div key={b.subject} className="break-row">
-              <span>{SUBJECT_LABEL[b.subject]}</span>
-              <div className="break-bar"><i className={`bar-${b.subject}`} style={{ width: `${b.percent}%` }} /></div>
-              <b>{b.earned}/{b.max}</b>
+            <div key={b.level} className="break-row">
+              <span>
+                {LEVEL_INFO[b.level].stars} {LEVEL_INFO[b.level].name}
+                <small> bobot {b.weight}%</small>
+              </span>
+              <div className="break-bar">
+                <i className={`bar-${b.level}`} style={{ width: `${b.percent}%` }} />
+              </div>
+              <b>
+                {b.correct}/{b.total}
+              </b>
             </div>
           ))}
         </div>
-        <p className="result-note">Nilai dihitung oleh server dari jawabanmu. XP tidak memengaruhi nilai.</p>
-        <button className="btn-primary" onClick={onRestart}>Main Lagi (mode dev)</button>
+        <p className="result-note">
+          Nilai dihitung server dari jawabanmu, berbobot per level. XP tidak memengaruhi nilai.
+          {!result.process_measured && " Komponen Proses (10%) belum diukur, jadi bobot level dinormalisasi."}
+        </p>
+        <button className="btn-primary" onClick={onBack}>
+          Kembali ke Daftar Ujian
+        </button>
       </div>
     </div>
   );
 }
 
-// ---------- quest selesai ----------
+// ---------- level selesai ----------
 
-export function QuestComplete({ world, xp, answered, total, onMap }: { world: WorldDef; xp: number; answered: number; total: number; onMap: () => void }) {
+export function QuestComplete({ level, questTitle, xp, answered, total, onMap }: { level: Level; questTitle: string; xp: number; answered: number; total: number; onMap: () => void }) {
+  const info = LEVEL_INFO[level];
   return (
     <div className="modal-wrap">
       <div className="result quest-done">
         <Confetti />
-        <div className="result-badge">{world.emoji}</div>
-        <h2>Misi Selesai!</h2>
-        <p className="result-sub">
-          {world.quest.title} · {world.name}
-        </p>
+        <div className="result-badge">{info.stars}</div>
+        <h2>Level {info.name} Selesai!</h2>
+        <p className="result-sub">{questTitle}</p>
         <div className="result-grid">
           <div className="result-card xp">
             <div className="result-num">{xp}</div>
@@ -243,9 +370,9 @@ export function QuestComplete({ world, xp, answered, total, onMap }: { world: Wo
             <div className="result-lbl">Tantangan dijawab</div>
           </div>
         </div>
-        <p className="result-note">Nilai akan dihitung setelah semua misi selesai dan jawaban dikumpulkan.</p>
+        <p className="result-note">Nilai dihitung setelah ketiga level selesai dan jawaban dikumpulkan.</p>
         <button className="btn-primary" onClick={onMap}>
-          Kembali ke Peta
+          Kembali ke Peta Level
         </button>
       </div>
     </div>

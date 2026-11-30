@@ -1,41 +1,57 @@
-import type { AnswerPayload, ExamResult, Subject, SubjectBreakdown } from "./types";
+import { LEVELS, type AnswerPayload, type ExamResult, type Level, type LevelBreakdown, type QuestionType } from "./types";
 
 export interface KeyedQuestion {
   id: string;
-  subject: Subject;
-  correct: string;
-  weight: number;
+  level: Level;
+  question_type: QuestionType;
+  correct: string | string[];
 }
 
-/**
- * Skor berbobot 0–100, dibulatkan 2 desimal.
- * Fungsi murni: versi server (RPC finalize) harus menghasilkan angka yang sama.
- */
-export function scoreExam(questions: KeyedQuestion[], answers: Record<string, AnswerPayload>): ExamResult {
-  const bySubject = new Map<Subject, { earned: number; max: number }>();
-  let earned = 0;
-  let max = 0;
-  let answered = 0;
+export interface ScoringConfig {
+  weights: Record<Level | "proses", number>;
+}
 
-  for (const q of questions) {
-    const a = answers[q.id];
-    const gain = a && a.selected === q.correct ? q.weight : 0;
-    if (a) answered++;
-    earned += gain;
-    max += q.weight;
-    const s = bySubject.get(q.subject) ?? { earned: 0, max: 0 };
-    s.earned += gain;
-    s.max += q.weight;
-    bySubject.set(q.subject, s);
+const asArray = (v: string | string[]) => (Array.isArray(v) ? v : [v]);
+
+/** Benar/salah per butir. Mengurutkan dan jawaban ganda dinilai utuh (tanpa nilai parsial). */
+export function isCorrect(q: KeyedQuestion, a: AnswerPayload | undefined): boolean {
+  if (!a) return false;
+  const want = asArray(q.correct);
+  const got = asArray(a.selected);
+  if (q.question_type === "ordering") return want.length === got.length && want.every((v, i) => got[i] === v);
+  if (q.question_type === "multiple_choice") return want.length === got.length && want.every((v) => got.includes(v));
+  return got.length === 1 && got[0] === want[0];
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Nilai akademik = Σ(persen benar level × bobot level) / Σ bobot yang diukur.
+ * Fungsi murni: versi server (RPC finalize) harus menghasilkan angka yang sama.
+ * Komponen "proses" belum diukur di prototype, jadi bobotnya tidak ikut dihitung.
+ */
+export function scoreExam(questions: KeyedQuestion[], answers: Record<string, AnswerPayload>, config: ScoringConfig): ExamResult {
+  const breakdown: LevelBreakdown[] = [];
+  let weighted = 0;
+  let weightSum = 0;
+
+  for (const level of LEVELS) {
+    const qs = questions.filter((q) => q.level === level);
+    if (!qs.length) continue;
+    const correct = qs.filter((q) => isCorrect(q, answers[q.id])).length;
+    const percent = round2((correct / qs.length) * 100);
+    const weight = config.weights[level];
+    breakdown.push({ level, correct, total: qs.length, percent, weight });
+    weighted += percent * weight;
+    weightSum += weight;
   }
 
-  const pct = (e: number, m: number) => (m === 0 ? 0 : Math.round((e / m) * 10000) / 100);
-  const breakdown: SubjectBreakdown[] = [...bySubject.entries()].map(([subject, v]) => ({
-    subject,
-    earned: v.earned,
-    max: v.max,
-    percent: pct(v.earned, v.max),
-  }));
-
-  return { status: "graded", score: pct(earned, max), breakdown, answered, total: questions.length };
+  return {
+    status: "graded",
+    score: weightSum === 0 ? 0 : round2(weighted / weightSum),
+    breakdown,
+    answered: questions.filter((q) => answers[q.id]).length,
+    total: questions.length,
+    process_measured: false,
+  };
 }

@@ -1,6 +1,7 @@
 import { characterSvg, type Dir, type Look } from "./characters";
 import * as env from "./environment";
 import * as forest from "./forest";
+import * as items from "./items";
 
 /**
  * Manifest aset. Kunci di sini adalah kontrak: saat aset final (PNG/WebP)
@@ -53,6 +54,10 @@ const entries: Record<string, string> = {
   "part-root": forest.plantPart("root"),
   "part-leaf": forest.plantPart("leaf"),
   "part-flower": forest.plantPart("flower"),
+  // ikon soal
+  "item-rice": items.riceSack(),
+  "item-ball": items.ball(),
+  "item-shirt": items.shirt(),
 };
 
 const PLAYABLE: Look[] = ["boy", "girl"];

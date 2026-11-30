@@ -1,0 +1,140 @@
+{
+  "id": "village-l1",
+  "title": "Menjelang Hari Raya",
+  "intro": "Hari raya sebentar lagi. Warga desa sedang menyiapkan zakat dan sedekah. Bantu Pak Imam dan warga, lalu jawab tantangan dari setiap orang yang kamu temui.",
+  "xp_per_step": 50,
+  "xp_completion_bonus": 100,
+  "npcs": [
+    {
+      "id": "imam",
+      "name": "Pak Imam",
+      "look": "imam",
+      "x": 520,
+      "y": 470
+    },
+    {
+      "id": "scientist",
+      "name": "Kak Ilmuwan",
+      "look": "scientist",
+      "x": 1420,
+      "y": 640
+    },
+    {
+      "id": "aminah",
+      "name": "Bu Aminah",
+      "look": "villager",
+      "x": 360,
+      "y": 1010
+    }
+  ],
+  "objects": [
+    {
+      "id": "bin",
+      "kind": "bin",
+      "label": "Lihat tempat sampah",
+      "x": 1540,
+      "y": 760
+    },
+    {
+      "id": "filter",
+      "kind": "filter",
+      "label": "Lihat saringan air",
+      "x": 1240,
+      "y": 820
+    }
+  ],
+  "steps": [
+    {
+      "id": "a1",
+      "kind": "talk",
+      "target": "imam",
+      "objective": "Temui Pak Imam di depan masjid",
+      "dialog": [
+        {
+          "speaker": "imam",
+          "text": "Assalamu'alaikum, Explorer! Hari raya sebentar lagi."
+        },
+        {
+          "speaker": "imam",
+          "text": "Warga sedang menyiapkan zakat. Jawab dulu pertanyaan Bapak, ya."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "imam",
+          "text": "Bagus. Bu Aminah di tempat wudhu sedang mencatat warga yang berzakat."
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "kind": "talk",
+      "target": "aminah",
+      "objective": "Temui Bu Aminah di tempat wudhu",
+      "dialog": [
+        {
+          "speaker": "aminah",
+          "text": "Assalamu'alaikum, Explorer. Ibu sedang mencatat zakat warga."
+        },
+        {
+          "speaker": "aminah",
+          "text": "Coba bantu Ibu dengan pertanyaan ini."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "aminah",
+          "text": "Terima kasih! Kak Ilmuwan di seberang jembatan juga ingin bertanya."
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "kind": "talk",
+      "target": "scientist",
+      "objective": "Seberangi jembatan, temui Kak Ilmuwan",
+      "dialog": [
+        {
+          "speaker": "scientist",
+          "text": "Halo! Kakak juga ingin tahu seberapa paham kamu."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "scientist",
+          "text": "Mantap. Kembalilah ke Pak Imam, beliau menunggu di masjid."
+        }
+      ]
+    },
+    {
+      "id": "a4",
+      "kind": "talk",
+      "target": "imam",
+      "objective": "Kembali ke Pak Imam",
+      "dialog": [
+        {
+          "speaker": "imam",
+          "text": "Satu pertanyaan terakhir dari Bapak."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "imam",
+          "text": "Alhamdulillah, kamu sudah siap membantu warga. Level Penjelajah selesai!"
+        }
+      ]
+    }
+  ],
+  "idle": {
+    "imam": "Semangat, Explorer. Bismillah!",
+    "scientist": "Ilmu dipakai untuk memperbaiki, bukan merusak.",
+    "aminah": "Semoga Allah memudahkan urusanmu.",
+    "bin": "Tempat sampah desa.",
+    "filter": "Stasiun saringan air sungai.",
+    "trash": "Ada sampah di sini. Mungkin nanti perlu dibersihkan."
+  }
+}
