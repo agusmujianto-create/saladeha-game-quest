@@ -3,6 +3,7 @@ import Phaser from "phaser";
 import { BootScene } from "../game/scenes/BootScene";
 import { LostRiverScene } from "../game/scenes/LostRiverScene";
 import { ScienceForestScene } from "../game/scenes/ScienceForestScene";
+import { WisdomValleyScene } from "../game/scenes/WisdomValleyScene";
 import { setContext, type GameContext } from "../game/context";
 
 /**
@@ -23,7 +24,7 @@ export function GameContainer({ ctx }: { ctx: GameContext }) {
       render: { antialias: true, roundPixels: false },
       input: { activePointers: 3 },
       callbacks: { preBoot: (g) => setContext(g, ctx) },
-      scene: [BootScene, LostRiverScene, ScienceForestScene],
+      scene: [BootScene, LostRiverScene, ScienceForestScene, WisdomValleyScene],
     });
     // Kait debug hanya di mode dev (untuk uji otomatis), tidak ada di build produksi.
     if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__sqGame = game;

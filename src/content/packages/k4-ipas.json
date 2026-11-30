@@ -4,14 +4,29 @@
   "grade": 4,
   "subject": "ipas",
   "subject_label": "IPAS",
-  "world": "science-forest",
   "duration_minutes": 60,
   "review_status": "draf — wajib diperiksa guru IPAS sebelum dipakai",
-  "scoring_config": { "weights": { "mudah": 40, "menengah": 30, "hots": 20, "proses": 10 } },
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
   "levels": [
-    { "level": "mudah", "quest": "forest-l1" },
-    { "level": "menengah", "quest": "forest-l2" },
-    { "level": "hots", "quest": "forest-l3" }
+    {
+      "level": "mudah",
+      "quest": "village-river"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-layu"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
   ],
   "questions": [
     {
@@ -21,9 +36,21 @@
       "question_type": "image_choice",
       "question_text": "Bagian tumbuhan mana yang menyerap air dari dalam tanah?",
       "options": [
-        { "value": "A", "label": "Bunga", "image": "part-flower" },
-        { "value": "B", "label": "Daun", "image": "part-leaf" },
-        { "value": "C", "label": "Akar", "image": "part-root" }
+        {
+          "value": "A",
+          "label": "Bunga",
+          "image": "part-flower"
+        },
+        {
+          "value": "B",
+          "label": "Daun",
+          "image": "part-leaf"
+        },
+        {
+          "value": "C",
+          "label": "Akar",
+          "image": "part-root"
+        }
       ]
     },
     {
@@ -33,9 +60,18 @@
       "question_type": "single_choice",
       "question_text": "Proses tumbuhan membuat makanannya sendiri dengan bantuan cahaya matahari disebut ...",
       "options": [
-        { "value": "A", "label": "Penyerbukan" },
-        { "value": "B", "label": "Fotosintesis" },
-        { "value": "C", "label": "Penguapan" }
+        {
+          "value": "A",
+          "label": "Penyerbukan"
+        },
+        {
+          "value": "B",
+          "label": "Fotosintesis"
+        },
+        {
+          "value": "C",
+          "label": "Penguapan"
+        }
       ]
     },
     {
@@ -45,8 +81,14 @@
       "question_type": "true_false",
       "question_text": "Es batu yang mencair berubah wujud dari padat menjadi cair.",
       "options": [
-        { "value": "true", "label": "Benar" },
-        { "value": "false", "label": "Salah" }
+        {
+          "value": "true",
+          "label": "Benar"
+        },
+        {
+          "value": "false",
+          "label": "Salah"
+        }
       ]
     },
     {
@@ -56,9 +98,18 @@
       "question_type": "single_choice",
       "question_text": "Manakah contoh benda berwujud gas?",
       "options": [
-        { "value": "A", "label": "Batu" },
-        { "value": "B", "label": "Udara di dalam balon" },
-        { "value": "C", "label": "Air minum" }
+        {
+          "value": "A",
+          "label": "Batu"
+        },
+        {
+          "value": "B",
+          "label": "Udara di dalam balon"
+        },
+        {
+          "value": "C",
+          "label": "Air minum"
+        }
       ]
     },
     {
@@ -68,9 +119,18 @@
       "question_type": "single_choice",
       "question_text": "Air di dalam panci yang dipanaskan lama-lama berkurang. Peristiwa ini disebut ...",
       "options": [
-        { "value": "A", "label": "Menguap" },
-        { "value": "B", "label": "Membeku" },
-        { "value": "C", "label": "Mengembun" }
+        {
+          "value": "A",
+          "label": "Menguap"
+        },
+        {
+          "value": "B",
+          "label": "Membeku"
+        },
+        {
+          "value": "C",
+          "label": "Mengembun"
+        }
       ]
     },
     {
@@ -80,9 +140,18 @@
       "question_type": "single_choice",
       "question_text": "Tanaman yang disimpan di kamar gelap selama seminggu menjadi pucat dan layu. Penyebab utamanya adalah ...",
       "options": [
-        { "value": "A", "label": "Kekurangan cahaya matahari untuk fotosintesis" },
-        { "value": "B", "label": "Terlalu banyak udara" },
-        { "value": "C", "label": "Potnya kurang berwarna" }
+        {
+          "value": "A",
+          "label": "Kekurangan cahaya matahari untuk fotosintesis"
+        },
+        {
+          "value": "B",
+          "label": "Terlalu banyak udara"
+        },
+        {
+          "value": "C",
+          "label": "Potnya kurang berwarna"
+        }
       ]
     },
     {
@@ -92,9 +161,18 @@
       "question_type": "ordering",
       "question_text": "Es batu dipanaskan terus-menerus. Urutkan wujud air yang terjadi!",
       "options": [
-        { "value": "A", "label": "Es batu (padat)" },
-        { "value": "B", "label": "Air (cair)" },
-        { "value": "C", "label": "Uap air (gas)" }
+        {
+          "value": "A",
+          "label": "Es batu (padat)"
+        },
+        {
+          "value": "B",
+          "label": "Air (cair)"
+        },
+        {
+          "value": "C",
+          "label": "Uap air (gas)"
+        }
       ]
     },
     {
@@ -104,9 +182,18 @@
       "question_type": "single_choice",
       "question_text": "Panel surya mengubah energi cahaya matahari menjadi energi ...",
       "options": [
-        { "value": "A", "label": "Bunyi" },
-        { "value": "B", "label": "Listrik" },
-        { "value": "C", "label": "Gerak" }
+        {
+          "value": "A",
+          "label": "Bunyi"
+        },
+        {
+          "value": "B",
+          "label": "Listrik"
+        },
+        {
+          "value": "C",
+          "label": "Gerak"
+        }
       ]
     },
     {
@@ -118,16 +205,37 @@
         "title": "Percobaan Kacang Hijau",
         "text": "Dua tanaman kacang hijau sama-sama disiram setiap hari. Tanaman A diletakkan di tempat terang, tanaman B di tempat gelap.",
         "table": [
-          ["Setelah 7 hari", "Tanaman A (terang)", "Tanaman B (gelap)"],
-          ["Warna daun", "Hijau segar", "Pucat kekuningan"],
-          ["Batang", "Kokoh", "Tinggi, kurus, lemah"]
+          [
+            "Setelah 7 hari",
+            "Tanaman A (terang)",
+            "Tanaman B (gelap)"
+          ],
+          [
+            "Warna daun",
+            "Hijau segar",
+            "Pucat kekuningan"
+          ],
+          [
+            "Batang",
+            "Kokoh",
+            "Tinggi, kurus, lemah"
+          ]
         ]
       },
       "question_text": "Kesimpulan yang paling tepat dari percobaan ini adalah ...",
       "options": [
-        { "value": "A", "label": "Tumbuhan tidak membutuhkan air" },
-        { "value": "B", "label": "Cahaya memengaruhi warna daun dan kekuatan batang tumbuhan" },
-        { "value": "C", "label": "Tumbuhan di tempat gelap tumbuh lebih sehat" }
+        {
+          "value": "A",
+          "label": "Tumbuhan tidak membutuhkan air"
+        },
+        {
+          "value": "B",
+          "label": "Cahaya memengaruhi warna daun dan kekuatan batang tumbuhan"
+        },
+        {
+          "value": "C",
+          "label": "Tumbuhan di tempat gelap tumbuh lebih sehat"
+        }
       ]
     },
     {
@@ -141,10 +249,22 @@
       },
       "question_text": "Cara mana yang tepat untuk menghemat listrik? Pilih SEMUA jawaban yang benar.",
       "options": [
-        { "value": "A", "label": "Mematikan lampu pada siang hari" },
-        { "value": "B", "label": "Mencabut pengisi daya setelah baterai penuh" },
-        { "value": "C", "label": "Menyalakan televisi walaupun tidak ditonton" },
-        { "value": "D", "label": "Membuka jendela agar cahaya matahari masuk" }
+        {
+          "value": "A",
+          "label": "Mematikan lampu pada siang hari"
+        },
+        {
+          "value": "B",
+          "label": "Mencabut pengisi daya setelah baterai penuh"
+        },
+        {
+          "value": "C",
+          "label": "Menyalakan televisi walaupun tidak ditonton"
+        },
+        {
+          "value": "D",
+          "label": "Membuka jendela agar cahaya matahari masuk"
+        }
       ]
     },
     {
@@ -158,9 +278,18 @@
       },
       "question_text": "Tempat mana yang paling tepat dan apa alasannya?",
       "options": [
-        { "value": "A", "label": "Teras teduh, karena baju tidak pudar" },
-        { "value": "B", "label": "Halaman, karena panas matahari dan angin mempercepat penguapan" },
-        { "value": "C", "label": "Lemari, karena baju tetap bersih" }
+        {
+          "value": "A",
+          "label": "Teras teduh, karena baju tidak pudar"
+        },
+        {
+          "value": "B",
+          "label": "Halaman, karena panas matahari dan angin mempercepat penguapan"
+        },
+        {
+          "value": "C",
+          "label": "Lemari, karena baju tetap bersih"
+        }
       ]
     }
   ]

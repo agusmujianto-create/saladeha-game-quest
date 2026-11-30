@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LEVEL_INFO, PACKAGES, WORLDS, questsFor, type PackageDef } from "../content/catalog";
+import { LEVEL_INFO, PACKAGES, questsFor, type PackageDef } from "../content/catalog";
 import { artUrl } from "../game/art/manifest";
 import type { QuestState } from "../state/quest";
 import type { AnswerQueue } from "../exam/AnswerQueue";
@@ -37,15 +37,15 @@ export function ExamSelect(props: {
           {list.map((pkg) => {
             const done = pkg.levels.filter((l) => progress[progressKey(pkg.package_id, l.level)]?.finished).length;
             const res = results[pkg.package_id];
-            const world = WORLDS[pkg.world];
+            const worlds = questsFor(pkg).map((l) => l.world);
             return (
               <div key={pkg.package_id} className={`world-card ${res ? "st-done" : ""}`}>
-                <div className="world-emoji">{world.emoji}</div>
+                <div className="world-emoji">{worlds.map((w) => w.emoji).join(" → ")}</div>
                 <div className="world-name">
                   {pkg.title} Kelas {pkg.grade}
                 </div>
                 <div className="world-theme">
-                  {world.name} · {pkg.questions.length} tantangan · {pkg.duration_minutes} menit
+                  {worlds.length} dunia · {pkg.questions.length} tantangan · {pkg.duration_minutes} menit
                 </div>
                 <div className="level-dots">
                   {pkg.levels.map((l) => (
@@ -107,16 +107,15 @@ export function LevelMap(props: {
   const allDone = levels.every((l) => levelStatus(pkg, l.level, progress) === "done");
   const answered = queue.locked.size;
   const total = pkg.questions.length;
-  const world = WORLDS[pkg.world];
 
   return (
     <div className="screen map-screen">
       <div className="map">
         <h2 className="map-title">
-          {world.emoji} {pkg.title} Kelas {pkg.grade}
+          {pkg.title} Kelas {pkg.grade}
         </h2>
         <div className="level-path">
-          {levels.map(({ level, quest }, i) => {
+          {levels.map(({ level, quest, world }, i) => {
             const st = levelStatus(pkg, level, progress);
             const info = LEVEL_INFO[level];
             const s = progress[progressKey(pkg.package_id, level)];
@@ -125,12 +124,16 @@ export function LevelMap(props: {
             return (
               <div key={level} className={`world-card level-card lv-${level} st-${st}`}>
                 <div className="level-num">Level {i + 1}</div>
-                <div className="world-emoji">{info.stars}</div>
-                <div className="world-name">{info.name}</div>
+                <div className="world-emoji">{world.emoji}</div>
+                <div className="world-name">
+                  {info.stars} {info.name}
+                </div>
+                <div className="world-place">{world.name}</div>
                 <div className="world-theme">
                   {info.desc} · {n} soal
                 </div>
                 <div className="world-quest">Misi: {quest.title}</div>
+                <div className="world-tier">🎮 {world.tier}</div>
                 <div className="hud-progress">
                   <i style={{ width: `${pct}%` }} />
                 </div>

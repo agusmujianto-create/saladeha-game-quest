@@ -1,8 +1,73 @@
 {
-  "id": "forest-l2",
+  "id": "forest-layu",
+  "world": "science-forest",
   "title": "Hutan yang Layu",
+  "guide": false,
   "collect_noun": "Bibit",
-  "intro": "Pompa air tenaga surya berhenti bekerja dan bibit pohon layu. Gunakan ilmumu untuk menghidupkan hutan kembali.",
+  "howto": [
+    "Tidak ada panah penunjuk: ikuti tanda ! dan jelajahi hutan sendiri.",
+    "Hindari kawanan lebah! Kamu punya 3 nyawa ❤️.",
+    "Kalau nyawa habis, kamu kembali ke pintu masuk hutan (nilai tidak berkurang)."
+  ],
+  "hazards": [
+    {
+      "kind": "bees",
+      "path": [
+        [
+          690,
+          1040
+        ],
+        [
+          830,
+          1180
+        ]
+      ],
+      "speed": 110
+    },
+    {
+      "kind": "bees",
+      "path": [
+        [
+          1370,
+          1110
+        ],
+        [
+          1510,
+          1250
+        ]
+      ],
+      "speed": 120
+    },
+    {
+      "kind": "bees",
+      "path": [
+        [
+          1570,
+          400
+        ],
+        [
+          1720,
+          540
+        ]
+      ],
+      "speed": 120
+    },
+    {
+      "kind": "bees",
+      "path": [
+        [
+          700,
+          560
+        ],
+        [
+          700,
+          820
+        ]
+      ],
+      "speed": 100
+    }
+  ],
+  "intro": "Pompa air tenaga surya berhenti bekerja dan bibit pohon layu. Hidupkan pompa dan tanam bibit, tapi waspadai kawanan lebah!",
   "xp_per_step": 50,
   "xp_completion_bonus": 100,
   "npcs": [
@@ -95,7 +160,7 @@
       "after": [
         {
           "speaker": "guardian",
-          "text": "Temui Kak Insinyur di pondok penelitian untuk memperbaiki pompanya."
+          "text": "Temui Kak Insinyur di pondok penelitian. Ingat, tidak ada panah penunjuk!"
         }
       ]
     },
@@ -103,15 +168,11 @@
       "id": "e2",
       "kind": "talk",
       "target": "engineer",
-      "objective": "Temui Kak Insinyur",
+      "objective": "Temui Kak Insinyur di pondok penelitian",
       "dialog": [
         {
           "speaker": "engineer",
-          "text": "Panel surya pompa tertutup debu dan daun kering."
-        },
-        {
-          "speaker": "engineer",
-          "text": "Jawab tantangan ini dulu, ya."
+          "text": "Panel surya pompa tertutup debu dan daun kering. Jawab tantangan ini dulu, ya."
         }
       ],
       "ask": 1,
@@ -141,7 +202,7 @@
       "after": [
         {
           "speaker": "engineer",
-          "text": "Pompanya menyala, kolam terisi lagi! Sekarang kumpulkan 3 bibit pohon."
+          "text": "Pompanya menyala! Sekarang cari 3 bibit pohon. Bibit ada di dekat sarang lebah."
         }
       ],
       "effect": "pump:on"
@@ -151,7 +212,7 @@
       "kind": "collect",
       "collect": "sapling",
       "count": 3,
-      "objective": "Kumpulkan bibit pohon"
+      "objective": "Cari 3 bibit pohon"
     },
     {
       "id": "e5",
@@ -168,7 +229,7 @@
       "after": [
         {
           "speaker": "guardian",
-          "text": "MasyaAllah, hutan mulai hijau kembali! Kabari Bu Tani."
+          "text": "MasyaAllah, hutan menghijau! Kabari Bu Tani."
         }
       ],
       "effect": "forest:bloom"
@@ -177,7 +238,7 @@
       "id": "e6",
       "kind": "talk",
       "target": "farmer",
-      "objective": "Kunjungi Bu Tani",
+      "objective": "Kunjungi Bu Tani di kebun timur",
       "dialog": [
         {
           "speaker": "farmer",
@@ -188,7 +249,7 @@
       "after": [
         {
           "speaker": "farmer",
-          "text": "Terima kasih, Explorer. Level Penolong selesai!"
+          "text": "Jalan menuju Lembah Hikmah kini terbuka untukmu."
         }
       ]
     }

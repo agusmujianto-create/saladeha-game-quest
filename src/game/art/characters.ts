@@ -5,7 +5,7 @@
  */
 
 export type Dir = "down" | "up" | "side";
-export type Look = "boy" | "girl" | "imam" | "scientist" | "villager" | "guardian" | "engineer" | "farmer";
+export type Look = "boy" | "girl" | "imam" | "scientist" | "villager" | "guardian" | "engineer" | "farmer" | "sage" | "ranger";
 
 const INK = "#2b2b3a";
 
@@ -31,6 +31,8 @@ export const STYLES: Record<Look, Style> = {
   guardian: { skin: "#d39a6f", outfit: "#6b8f3a", outfitDark: "#4f6e28", head: "ranger", headColor: "#9a6a3f", beard: true },
   engineer: { skin: "#f0bf94", outfit: "#f08a2c", outfitDark: "#c96c17", head: "helmet", headColor: "#f7c843" },
   farmer: { skin: "#d9a079", outfit: "#5aa36b", outfitDark: "#3f7f50", head: "hijab", headColor: "#c25a73", long: true, caping: true },
+  sage: { skin: "#d39a6f", outfit: "#8a5a33", outfitDark: "#6b4426", head: "peci", headColor: "#ffffff", long: true, beard: true },
+  ranger: { skin: "#f0bf94", outfit: "#3f8fd9", outfitDark: "#2f6fae", head: "hijab", headColor: "#e89a3a", long: true },
 };
 
 function feet(dir: Dir, frame: number): string {

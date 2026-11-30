@@ -1,8 +1,10 @@
 {
-  "id": "village-l2",
+  "id": "village-river",
+  "world": "islamic-village",
   "title": "The Lost River",
+  "guide": true,
   "collect_noun": "Sampah",
-  "intro": "Sungai desa menjadi keruh. Warga tidak bisa berwudhu dan kebun mulai kering. Gunakan ilmumu untuk memulihkan sungai.",
+  "intro": "Sungai desa menjadi keruh. Warga tidak bisa berwudhu dan kebun mulai kering. Kumpulkan sampah dan pasang saringan untuk memulihkan sungai.",
   "xp_per_step": 50,
   "xp_completion_bonus": 100,
   "npcs": [
@@ -88,7 +90,7 @@
       "after": [
         {
           "speaker": "imam",
-          "text": "Seberangi jembatan dan temui Kak Ilmuwan. Dia sedang meneliti air sungai."
+          "text": "Seberangi jembatan dan temui Kak Ilmuwan."
         }
       ]
     },
@@ -100,18 +102,14 @@
       "dialog": [
         {
           "speaker": "scientist",
-          "text": "Lihat airnya, cokelat dan berbau. Kita harus bertindak."
-        },
-        {
-          "speaker": "scientist",
-          "text": "Tapi jawab dulu tantangan Kakak."
+          "text": "Lihat airnya, cokelat dan berbau. Jawab dulu tantangan Kakak."
         }
       ],
       "ask": 1,
       "after": [
         {
           "speaker": "scientist",
-          "text": "Ayo kumpulkan 3 sampah di sekitar sungai, lalu bawa ke tempat sampah dekat sini."
+          "text": "Kumpulkan 3 sampah di sekitar sungai, lalu bawa ke tempat sampah dekat sini."
         }
       ]
     },
@@ -149,14 +147,14 @@
       "dialog": [
         {
           "speaker": "scientist",
-          "text": "Saringan ini berisi kerikil, pasir, arang, dan ijuk. Jawab tantangannya untuk memasang."
+          "text": "Jawab tantangannya untuk memasang saringan."
         }
       ],
       "ask": 1,
       "after": [
         {
           "speaker": "scientist",
-          "text": "MasyaAllah, airnya mulai jernih! Kabari Pak Imam, ya."
+          "text": "MasyaAllah, airnya jernih! Kabari Pak Imam, ya."
         }
       ],
       "effect": "river:clean"
@@ -176,7 +174,7 @@
       "after": [
         {
           "speaker": "imam",
-          "text": "Kamu menolong desa dengan ilmumu. Level Penolong selesai!"
+          "text": "Lanjutkan perjalananmu ke Science Forest."
         }
       ]
     }

@@ -9,6 +9,8 @@ const SPEED = 210;
 export class Player {
   readonly sprite: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   private dir: Dir = "down";
+  /** Arah yang sedang ditekan pemain (sebelum tabrakan), untuk mendorong batu. */
+  intent = { x: 0, y: 0 };
   private keys: Record<"up" | "down" | "left" | "right" | "w" | "a" | "s" | "d", Phaser.Input.Keyboard.Key>;
 
   constructor(
@@ -57,6 +59,7 @@ export class Player {
       }
     }
 
+    this.intent = { x: vx, y: vy };
     const len = Math.hypot(vx, vy);
     if (len > 1) {
       vx /= len;

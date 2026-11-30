@@ -1,0 +1,147 @@
+{
+  "id": "valley-hikmah",
+  "world": "wisdom-valley",
+  "title": "Kristal Hikmah",
+  "guide": false,
+  "howto": [
+    "Lembah ini berupa labirin tebing tanpa panah penunjuk.",
+    "Gerbang terkunci! Dorong batu ke lempeng biru dengan berjalan ke arah batu.",
+    "Batu tersangkut di pojok? Tekan R atau tombol ↺ untuk mengulang teka-teki."
+  ],
+  "intro": "Di ujung Lembah Hikmah ada Kristal Hikmah yang meredup. Jalannya dihalangi gerbang batu. Pecahkan teka-teki dan jawab masalah warga lembah untuk menyalakan kristal kembali.",
+  "xp_per_step": 50,
+  "xp_completion_bonus": 100,
+  "npcs": [
+    {
+      "id": "sage",
+      "name": "Kakek Hikmah",
+      "look": "sage",
+      "x": 224,
+      "y": 248
+    },
+    {
+      "id": "ranger",
+      "name": "Kak Rania",
+      "look": "ranger",
+      "x": 736,
+      "y": 312
+    },
+    {
+      "id": "halimah",
+      "name": "Bu Halimah",
+      "look": "villager",
+      "x": 1376,
+      "y": 440
+    }
+  ],
+  "objects": [
+    {
+      "id": "crystal",
+      "kind": "crystal",
+      "label": "Sentuh Kristal Hikmah",
+      "x": 1440,
+      "y": 696
+    }
+  ],
+  "steps": [
+    {
+      "id": "v1",
+      "kind": "talk",
+      "target": "sage",
+      "objective": "Temui Kakek Hikmah",
+      "dialog": [
+        {
+          "speaker": "sage",
+          "text": "Assalamu'alaikum, Explorer. Selamat datang di Lembah Hikmah."
+        },
+        {
+          "speaker": "sage",
+          "text": "Di sini, ilmu saja tidak cukup. Kamu harus berpikir. Baca masalah ini baik-baik."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "sage",
+          "text": "Bagus. Gerbang di timur terkunci. Dorong batu ke lempeng biru untuk membukanya."
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "kind": "puzzle",
+      "puzzle": "a",
+      "objective": "Dorong batu ke lempeng biru untuk membuka gerbang"
+    },
+    {
+      "id": "v3",
+      "kind": "talk",
+      "target": "ranger",
+      "objective": "Temui Kak Rania di ruang tengah",
+      "dialog": [
+        {
+          "speaker": "ranger",
+          "text": "Hebat, kamu membuka gerbang pertama! Masalah berikutnya lebih rumit."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "ranger",
+          "text": "Gerbang kedua butuh DUA batu di DUA lempeng. Rencanakan dulu langkahmu!"
+        }
+      ]
+    },
+    {
+      "id": "v4",
+      "kind": "puzzle",
+      "puzzle": "b",
+      "objective": "Dorong kedua batu ke kedua lempeng biru"
+    },
+    {
+      "id": "v5",
+      "kind": "talk",
+      "target": "halimah",
+      "objective": "Temui Bu Halimah di ruang kristal",
+      "dialog": [
+        {
+          "speaker": "halimah",
+          "text": "MasyaAllah, kamu sampai juga. Ini masalah terakhir sebelum kristal menyala."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "halimah",
+          "text": "Sentuhlah Kristal Hikmah sekarang."
+        }
+      ]
+    },
+    {
+      "id": "v6",
+      "kind": "interact",
+      "target": "crystal",
+      "objective": "Sentuh Kristal Hikmah",
+      "dialog": [
+        {
+          "speaker": "narrator",
+          "text": "Kamu menyentuh Kristal Hikmah dengan Bismillah..."
+        }
+      ],
+      "ask": 0,
+      "after": [
+        {
+          "speaker": "sage",
+          "text": "Kristal menyala karena ilmu dan akalmu. Kamu Pemecah Masalah sejati!"
+        }
+      ],
+      "effect": "crystal:glow"
+    }
+  ],
+  "idle": {
+    "sage": "Orang berilmu berpikir dulu sebelum bertindak.",
+    "ranger": "Perhatikan baik-baik sebelum mendorong batu.",
+    "halimah": "Kristal itu menunggumu.",
+    "crystal": "Kristal Hikmah masih redup."
+  }
+}

@@ -18,10 +18,17 @@ npm run build
 
 Game berjenjang: **kelas 1–6 × mapel × 3 level**. Prototype berisi contoh **kelas 4**:
 
-| Paket | Dunia | ⭐ Penjelajah (mudah) | ⭐⭐ Penolong (menengah) | ⭐⭐⭐ Pemecah Masalah (HOTS) |
+Setiap level dimainkan di **dunia yang berbeda**, dan tantangan permainannya naik bersama tingkat soalnya:
+
+| Level | Dunia | Tantangan permainan | Fiqih Kelas 4 | IPAS Kelas 4 |
 |---|---|---|---|---|
-| UAS Fiqih Kelas 4 | 🕌 Islamic Village | Menjelang Hari Raya · 4 soal | The Lost River · 4 soal | Musyawarah Desa · 3 soal |
-| UAS IPAS Kelas 4 | 🌳 Science Forest | Mengenal Hutan · 4 soal | Hutan yang Layu · 4 soal | Peneliti Muda · 3 soal |
+| ⭐ Penjelajah (mudah) | 🕌 Islamic Village | Dipandu panah, jarak dekat | Menjelang Hari Raya · 4 soal | The Lost River · 4 soal |
+| ⭐⭐ Penolong (menengah) | 🌳 Science Forest | Tanpa panah, kawanan lebah berpatroli, 3 nyawa, benda tersebar | Panen untuk Berbagi · 4 soal | Hutan yang Layu · 4 soal |
+| ⭐⭐⭐ Pemecah Masalah (HOTS) | ⛰️ Lembah Hikmah | Labirin tebing tanpa panah, 2 gerbang dibuka dengan teka-teki dorong batu | Kristal Hikmah · 3 soal | Kristal Hikmah · 3 soal |
+
+Tantangan permainan **tidak memengaruhi nilai akademik**: nyawa habis hanya membuat pemain muncul ulang
+di pintu masuk, dan teka-teki bisa diulang (R / tombol ↺). Teka-teki yang sudah terpecahkan tersimpan,
+jadi gerbang tetap terbuka saat sesi dipulihkan.
 
 Soal kedua paket adalah **draf** yang wajib diperiksa guru mapel sebelum dipakai.
 

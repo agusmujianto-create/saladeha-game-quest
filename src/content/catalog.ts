@@ -1,11 +1,10 @@
 import fiqih4 from "./packages/k4-fiqih.json";
 import ipas4 from "./packages/k4-ipas.json";
-import villageL1 from "./quests/village-l1.json";
-import villageL2 from "./quests/village-l2.json";
-import villageL3 from "./quests/village-l3.json";
-import forestL1 from "./quests/forest-l1.json";
-import forestL2 from "./quests/forest-l2.json";
-import forestL3 from "./quests/forest-l3.json";
+import villageHariRaya from "./quests/village-hariraya.json";
+import villageRiver from "./quests/village-river.json";
+import forestBuah from "./quests/forest-buah.json";
+import forestLayu from "./quests/forest-layu.json";
+import valleyHikmah from "./quests/valley-hikmah.json";
 import type { QuestDef } from "../state/quest";
 import type { Level, PublicQuestion } from "../exam/types";
 
@@ -14,16 +13,19 @@ export interface WorldDef {
   name: string;
   emoji: string;
   /** Kunci scene Phaser. */
-  scene: "LostRiver" | "ScienceForest";
+  scene: "LostRiver" | "ScienceForest" | "WisdomValley";
+  /** Level kesulitan permainan dunia ini. */
+  tier: string;
 }
 
 export const WORLDS: Record<string, WorldDef> = {
-  "islamic-village": { id: "islamic-village", name: "Islamic Village", emoji: "🕌", scene: "LostRiver" },
-  "science-forest": { id: "science-forest", name: "Science Forest", emoji: "🌳", scene: "ScienceForest" },
+  "islamic-village": { id: "islamic-village", name: "Islamic Village", emoji: "🕌", scene: "LostRiver", tier: "Dipandu panah, jarak dekat" },
+  "science-forest": { id: "science-forest", name: "Science Forest", emoji: "🌳", scene: "ScienceForest", tier: "Tanpa panah, kawanan lebah, 3 nyawa" },
+  "wisdom-valley": { id: "wisdom-valley", name: "Lembah Hikmah", emoji: "⛰️", scene: "WisdomValley", tier: "Labirin tebing, teka-teki dorong batu" },
 };
 
 export const QUESTS: Record<string, QuestDef> = Object.fromEntries(
-  [villageL1, villageL2, villageL3, forestL1, forestL2, forestL3].map((q) => [q.id, q as QuestDef]),
+  [villageHariRaya, villageRiver, forestBuah, forestLayu, valleyHikmah].map((q) => [q.id, q as QuestDef]),
 );
 
 /** Isi paket seperti yang disimpan di bank soal (tanpa kunci jawaban). */
@@ -33,7 +35,6 @@ export interface PackageDef {
   grade: number;
   subject: string;
   subject_label: string;
-  world: string;
   duration_minutes: number;
   review_status: string;
   scoring_config: { weights: Record<Level | "proses", number> };
@@ -53,7 +54,9 @@ export function questsFor(pkg: PackageDef) {
   return pkg.levels.map(({ level, quest }) => {
     const def = QUESTS[quest];
     if (!def) throw new Error(`Misi ${quest} tidak ditemukan`);
-    return { level, quest: def };
+    const world = WORLDS[def.world];
+    if (!world) throw new Error(`Dunia ${def.world} tidak ditemukan`);
+    return { level, quest: def, world };
   });
 }
 

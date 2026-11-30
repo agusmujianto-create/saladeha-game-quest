@@ -1103,3 +1103,53 @@ h2 {
   font-size: 12px;
   opacity: 0.65;
 }
+
+/* ---------- dunia per level, nyawa, teka-teki ---------- */
+
+.world-place {
+  font-weight: 800;
+  color: var(--green-d);
+}
+.world-tier {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #fff3c4;
+  border: 2px dashed #e0c46a;
+  border-radius: 10px;
+  padding: 2px 6px;
+}
+.howto-hard {
+  font-weight: 700;
+  color: #9a3b52;
+}
+.play-tools {
+  position: absolute;
+  top: 96px;
+  left: 10px;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.hearts {
+  background: rgba(255, 248, 232, 0.96);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 20px;
+  box-shadow: 0 3px 0 var(--ink);
+  pointer-events: none;
+}
+.hearts .lost {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+.reset-btn {
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink);
+  font-weight: 800;
+  font-size: 15px;
+  padding: 4px 12px;
+}

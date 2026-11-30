@@ -2,6 +2,7 @@ import { characterSvg, type Dir, type Look } from "./characters";
 import * as env from "./environment";
 import * as forest from "./forest";
 import * as items from "./items";
+import * as valley from "./valley";
 
 /**
  * Manifest aset. Kunci di sini adalah kontrak: saat aset final (PNG/WebP)
@@ -58,10 +59,23 @@ const entries: Record<string, string> = {
   "item-rice": items.riceSack(),
   "item-ball": items.ball(),
   "item-shirt": items.shirt(),
+  // Lembah Hikmah & bahaya
+  "stone-floor": valley.stoneFloor(),
+  cliff: valley.cliff(),
+  boulder: valley.boulder(),
+  "plate-up": valley.plate(false),
+  "plate-down": valley.plate(true),
+  "gate-closed": valley.gate(false),
+  "gate-open": valley.gate(true),
+  crystal: valley.crystal(false),
+  "crystal-glow": valley.crystal(true),
+  bee: valley.bee(),
+  hive: valley.hive(),
+  "fruit-basket": valley.fruitBasket(),
 };
 
 const PLAYABLE: Look[] = ["boy", "girl"];
-const NPCS: Look[] = ["imam", "scientist", "villager", "guardian", "engineer", "farmer"];
+const NPCS: Look[] = ["imam", "scientist", "villager", "guardian", "engineer", "farmer", "sage", "ranger"];
 const DIRS: Dir[] = ["down", "up", "side"];
 
 for (const look of PLAYABLE) for (const dir of DIRS) for (let f = 0; f < 4; f++) entries[`${look}-${dir}-${f}`] = characterSvg(look, dir, f);

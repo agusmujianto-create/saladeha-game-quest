@@ -42,6 +42,11 @@ export abstract class WorldScene extends Phaser.Scene {
   protected cleanup: Array<() => void> = [];
   private lastState!: QuestState;
   private dustTimer = 0;
+  // bahaya & nyawa
+  private swarms: Phaser.GameObjects.Container[] = [];
+  protected hearts = 3;
+  protected readonly maxHearts = 3;
+  private invulnUntil = 0;
 
   protected abstract readonly worldW: number;
   protected abstract readonly worldH: number;
@@ -53,6 +58,8 @@ export abstract class WorldScene extends Phaser.Scene {
   protected abstract buildWorld(): void;
   /** Terapkan efek dunia ("river:clean" dll). initial = saat memulihkan sesi. */
   protected abstract onEffect(effect: string, initial: boolean): void;
+  /** Hook setelah pemain dibuat (mis. collider batu teka-teki). */
+  protected afterPlayer(): void {}
   /** Hook per frame untuk animasi lingkungan. */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   protected tick(_dt: number): void {}
@@ -70,6 +77,8 @@ export abstract class WorldScene extends Phaser.Scene {
 
     this.player = new Player(this, this.start.x, this.start.y, this.ctx.look, this.ctx.stick);
     this.physics.add.collider(this.player.sprite, this.obstacles);
+    this.afterPlayer();
+    this.buildHazards();
 
     this.buildPrompt();
     this.guide = this.add.image(0, 0, "arrow").setScale(S * 0.9).setDepth(9000).setVisible(false);
@@ -207,6 +216,67 @@ export abstract class WorldScene extends Phaser.Scene {
     this.tweens.add({ targets: d, scale: 1.8, alpha: 0, y: y - 10, duration: 420, onComplete: () => d.destroy() });
   }
 
+  // ---------- bahaya: kawanan lebah ----------
+
+  private buildHazards() {
+    this.swarms = [];
+    this.hearts = this.maxHearts;
+    const hazards = this.ctx.store.def.hazards ?? [];
+    for (const h of hazards) {
+      const [x0, y0] = h.path[0];
+      const bees = [0, 1, 2].map((i) => this.add.image(Math.cos(i * 2.1) * 18, Math.sin(i * 2.1) * 12, "bee").setScale(S * 0.9));
+      const c = this.add.container(x0, y0, bees).setDepth(7500);
+      c.setData("bees", bees);
+      this.swarms.push(c);
+      // patroli bolak-balik di sepanjang titik jalur
+      const pts = [...h.path, ...h.path.slice(1, -1).reverse()];
+      const legs = pts.map((p, i) => {
+        const prev = pts[(i - 1 + pts.length) % pts.length];
+        const d = Phaser.Math.Distance.Between(prev[0], prev[1], p[0], p[1]);
+        return { x: p[0], y: p[1], duration: Math.max(300, (d / h.speed) * 1000), ease: "Sine.easeInOut" };
+      });
+      this.tweens.chain({ targets: c, tweens: [...legs.slice(1), legs[0]], loop: -1 });
+    }
+    if (hazards.length) this.ctx.bridge.toReact.emit("hearts", { hearts: this.hearts, max: this.maxHearts });
+  }
+
+  private updateHazards() {
+    const t = this.time.now / 1000;
+    for (const c of this.swarms) {
+      (c.getData("bees") as Phaser.GameObjects.Image[]).forEach((b, i) => {
+        const a = t * 4 + i * 2.1;
+        b.setPosition(Math.cos(a) * 20, Math.sin(a * 1.3) * 13 - 18);
+        b.setFlipX(Math.sin(a) > 0);
+      });
+      if (this.frozen || this.time.now < this.invulnUntil) continue;
+      const d = Phaser.Math.Distance.Between(this.player.x, this.player.y - 20, c.x, c.y - 18);
+      if (d < 34) this.hurt(c.x, c.y);
+    }
+  }
+
+  private hurt(fromX: number, fromY: number) {
+    this.hearts--;
+    this.invulnUntil = this.time.now + 1400;
+    sound.play("error");
+    this.cameras.main.shake(180, 0.006);
+    const a = Phaser.Math.Angle.Between(fromX, fromY, this.player.x, this.player.y);
+    this.player.sprite.setPosition(this.player.x + Math.cos(a) * 70, this.player.y + Math.sin(a) * 70);
+    this.tweens.add({ targets: this.player.sprite, alpha: 0.3, duration: 120, yoyo: true, repeat: 5, onComplete: () => this.player.sprite.setAlpha(1) });
+    if (this.hearts <= 0) {
+      // Muncul ulang di titik awal; tidak memengaruhi nilai, hanya waktu.
+      this.frozen = true;
+      this.cameras.main.fadeOut(400, 20, 40, 30);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        this.player.sprite.setPosition(this.start.x, this.start.y);
+        this.hearts = this.maxHearts;
+        this.ctx.bridge.toReact.emit("hearts", { hearts: this.hearts, max: this.maxHearts });
+        this.cameras.main.fadeIn(500, 20, 40, 30);
+        this.frozen = false;
+      });
+    }
+    this.ctx.bridge.toReact.emit("hearts", { hearts: Math.max(0, this.hearts), max: this.maxHearts });
+  }
+
   // ---------- NPC & objek ----------
 
   private buildInteractables() {
@@ -303,6 +373,7 @@ export abstract class WorldScene extends Phaser.Scene {
   update(_t: number, dt: number) {
     this.player.update(this.frozen);
     this.tick(dt);
+    if (this.swarms.length) this.updateHazards();
 
     const body = this.player.sprite.body;
     if (body.speed > 20) {
@@ -342,7 +413,8 @@ export abstract class WorldScene extends Phaser.Scene {
         goal = it;
       }
     }
-    if (goal && goalD > 260 && !this.frozen) {
+    const guideOn = this.ctx.store.def.guide !== false;
+    if (guideOn && goal && goalD > 260 && !this.frozen) {
       const a = Phaser.Math.Angle.Between(this.player.x, this.player.y - 30, goal.x, goal.y - 30);
       this.guide
         .setVisible(true)

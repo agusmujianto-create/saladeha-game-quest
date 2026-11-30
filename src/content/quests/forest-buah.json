@@ -1,0 +1,242 @@
+{
+  "id": "forest-buah",
+  "world": "science-forest",
+  "title": "Panen untuk Berbagi",
+  "guide": false,
+  "collect_noun": "Keranjang",
+  "howto": [
+    "Tidak ada panah penunjuk: ikuti tanda ! dan jelajahi hutan sendiri.",
+    "Hindari kawanan lebah! Kamu punya 3 nyawa ❤️.",
+    "Kalau nyawa habis, kamu kembali ke pintu masuk hutan (nilai tidak berkurang)."
+  ],
+  "hazards": [
+    {
+      "kind": "bees",
+      "path": [
+        [
+          250,
+          1050
+        ],
+        [
+          420,
+          1190
+        ]
+      ],
+      "speed": 110
+    },
+    {
+      "kind": "bees",
+      "path": [
+        [
+          1160,
+          1110
+        ],
+        [
+          1340,
+          1250
+        ]
+      ],
+      "speed": 120
+    },
+    {
+      "kind": "bees",
+      "path": [
+        [
+          1630,
+          260
+        ],
+        [
+          1810,
+          400
+        ]
+      ],
+      "speed": 120
+    },
+    {
+      "kind": "bees",
+      "path": [
+        [
+          700,
+          560
+        ],
+        [
+          700,
+          820
+        ]
+      ],
+      "speed": 100
+    }
+  ],
+  "intro": "Pohon buah di Science Forest sedang berbuah, tapi keranjang hasil panen tertinggal di dekat sarang lebah. Kumpulkan keranjangnya untuk dibagikan kepada warga yang membutuhkan.",
+  "xp_per_step": 50,
+  "xp_completion_bonus": 100,
+  "npcs": [
+    {
+      "id": "guardian",
+      "name": "Pak Rimba",
+      "look": "guardian",
+      "x": 520,
+      "y": 640
+    },
+    {
+      "id": "engineer",
+      "name": "Kak Insinyur",
+      "look": "engineer",
+      "x": 1060,
+      "y": 470
+    },
+    {
+      "id": "farmer",
+      "name": "Bu Tani",
+      "look": "farmer",
+      "x": 1600,
+      "y": 960
+    }
+  ],
+  "objects": [
+    {
+      "id": "fruit-1",
+      "kind": "fruit-basket",
+      "label": "Ambil keranjang buah",
+      "x": 330,
+      "y": 1120,
+      "collect": "fruit"
+    },
+    {
+      "id": "fruit-2",
+      "kind": "fruit-basket",
+      "label": "Ambil keranjang buah",
+      "x": 1250,
+      "y": 1180,
+      "collect": "fruit"
+    },
+    {
+      "id": "fruit-3",
+      "kind": "fruit-basket",
+      "label": "Ambil keranjang buah",
+      "x": 1720,
+      "y": 330,
+      "collect": "fruit"
+    },
+    {
+      "id": "solar",
+      "kind": "solar-dirty",
+      "label": "Lihat panel surya",
+      "x": 1290,
+      "y": 420
+    },
+    {
+      "id": "pump",
+      "kind": "pump",
+      "label": "Lihat pompa air",
+      "x": 1290,
+      "y": 640
+    },
+    {
+      "id": "plot",
+      "kind": "plot-bare",
+      "label": "Lihat lahan",
+      "x": 880,
+      "y": 880
+    }
+  ],
+  "steps": [
+    {
+      "id": "p1",
+      "kind": "talk",
+      "target": "guardian",
+      "objective": "Temui Pak Rimba, Penjaga Hutan",
+      "dialog": [
+        {
+          "speaker": "guardian",
+          "text": "Assalamu'alaikum, Explorer! Hasil panen buah tertinggal di hutan."
+        },
+        {
+          "speaker": "guardian",
+          "text": "Hati-hati, ada kawanan lebah. Jawab dulu tantangan Bapak."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "guardian",
+          "text": "Cari 3 keranjang buah di penjuru hutan. Tidak ada panah penunjuk, jadi jelajahi sendiri!"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "kind": "collect",
+      "collect": "fruit",
+      "count": 3,
+      "objective": "Cari 3 keranjang buah di penjuru hutan"
+    },
+    {
+      "id": "p3",
+      "kind": "talk",
+      "target": "farmer",
+      "objective": "Bawa buah ke Bu Tani di kebun timur",
+      "dialog": [
+        {
+          "speaker": "farmer",
+          "text": "MasyaAllah, buahnya banyak! Ibu ingin tahu, jawab ini dulu."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "farmer",
+          "text": "Kak Insinyur di pondok penelitian akan mencatat pembagiannya."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "kind": "talk",
+      "target": "engineer",
+      "objective": "Temui Kak Insinyur di pondok penelitian",
+      "dialog": [
+        {
+          "speaker": "engineer",
+          "text": "Kakak mencatat siapa saja yang akan menerima buah. Bantu Kakak, ya."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "engineer",
+          "text": "Tercatat! Kabari Pak Rimba."
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "kind": "talk",
+      "target": "guardian",
+      "objective": "Kembali ke Pak Rimba",
+      "dialog": [
+        {
+          "speaker": "guardian",
+          "text": "Satu tantangan terakhir sebelum kita berbagi."
+        }
+      ],
+      "ask": 1,
+      "after": [
+        {
+          "speaker": "guardian",
+          "text": "Jazakallahu khairan! Jalan menuju Lembah Hikmah kini terbuka."
+        }
+      ]
+    }
+  ],
+  "idle": {
+    "guardian": "Hutan adalah amanah dari Allah untuk kita jaga.",
+    "engineer": "Ilmu teknik membantu kita memanfaatkan energi dengan bijak.",
+    "farmer": "Air yang cukup membuat kebun subur.",
+    "solar": "Panel surya pompa air.",
+    "pump": "Pompa air tenaga surya.",
+    "plot": "Lahan di tengah hutan.",
+    "sapling": "Bibit pohon. Nanti dikumpulkan, ya.",
+    "fruit": "Keranjang buah. Nanti dikumpulkan, ya."
+  }
+}

@@ -1,7 +1,9 @@
 {
-  "id": "village-l1",
+  "id": "village-hariraya",
+  "world": "islamic-village",
   "title": "Menjelang Hari Raya",
-  "intro": "Hari raya sebentar lagi. Warga desa sedang menyiapkan zakat dan sedekah. Bantu Pak Imam dan warga, lalu jawab tantangan dari setiap orang yang kamu temui.",
+  "guide": true,
+  "intro": "Hari raya sebentar lagi. Warga desa sedang menyiapkan zakat dan sedekah. Temui Pak Imam dan warga, lalu jawab tantangan dari setiap orang yang kamu temui.",
   "xp_per_step": 50,
   "xp_completion_bonus": 100,
   "npcs": [
@@ -124,7 +126,7 @@
       "after": [
         {
           "speaker": "imam",
-          "text": "Alhamdulillah, kamu sudah siap membantu warga. Level Penjelajah selesai!"
+          "text": "Alhamdulillah! Sekarang lanjutkan perjalananmu ke Science Forest."
         }
       ]
     }

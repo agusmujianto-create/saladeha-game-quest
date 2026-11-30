@@ -9,6 +9,10 @@ export interface GameToReact {
   interact: { targetId: string };
   /** Target terdekat yang bisa diajak interaksi berubah (null = tidak ada). */
   "focus:changed": { targetId: string | null; label: string | null };
+  /** Semua lempeng teka-teki tertutup batu. */
+  "puzzle:solved": { id: string };
+  /** Nyawa berubah (kena bahaya / muncul ulang). */
+  hearts: { hearts: number; max: number };
 }
 
 export interface ReactToGame {
@@ -16,6 +20,8 @@ export interface ReactToGame {
   "game:resume": undefined;
   /** Tombol aksi layar sentuh. */
   "input:action": undefined;
+  /** Kembalikan batu teka-teki yang belum selesai ke posisi awal. */
+  "puzzle:reset": undefined;
 }
 
 type Handler<T> = (payload: T) => void;

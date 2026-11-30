@@ -27,7 +27,9 @@ export interface ObjectDef {
 
 export interface StepDef {
   id: string;
-  kind: "talk" | "interact" | "collect";
+  kind: "talk" | "interact" | "collect" | "puzzle";
+  /** Untuk kind "puzzle": id teka-teki di scene (mis. "a"). */
+  puzzle?: string;
   target?: string;
   collect?: string;
   count?: number;
@@ -41,11 +43,19 @@ export interface StepDef {
 
 export interface QuestDef {
   id: string;
+  /** Dunia tempat misi ini dimainkan (id di catalog WORLDS). */
+  world: string;
   title: string;
   /** Kata benda yang dikumpulkan, untuk teks progres (mis. "Sampah"). */
   collect_noun?: string;
   /** Efek dunia yang sudah aktif sejak awal (mis. sungai sudah jernih di level HOTS). */
   base_effects?: string[];
+  /** Panah kuning penunjuk arah (default true). Dimatikan di level lebih sulit. */
+  guide?: boolean;
+  /** Penjelasan mekanik khusus level ini, tampil di layar intro. */
+  howto?: string[];
+  /** Bahaya yang bergerak (mis. kawanan lebah berpatroli). */
+  hazards?: HazardDef[];
   intro: string;
   xp_per_step: number;
   xp_completion_bonus: number;
@@ -53,6 +63,14 @@ export interface QuestDef {
   objects: ObjectDef[];
   steps: StepDef[];
   idle: Record<string, string>;
+}
+
+export interface HazardDef {
+  kind: "bees";
+  /** Titik patroli (px), dilalui bolak-balik. */
+  path: Array<[number, number]>;
+  /** Kecepatan px/detik. */
+  speed: number;
 }
 
 export interface QuestState {
@@ -146,6 +164,17 @@ export class QuestStore {
     return null;
   }
 
+  /**
+   * Teka-teki diselesaikan di scene. Efek "puzzle:<id>" selalu dicatat (gerbang tetap
+   * terbuka saat sesi dipulihkan); langkahnya selesai bila memang sedang/akan dikerjakan.
+   */
+  solvePuzzle(id: string): void {
+    const effect = `puzzle:${id}`;
+    if (!this.state.effects.includes(effect)) this.set({ effects: [...this.state.effects, effect] });
+    const step = this.currentStep();
+    if (step?.kind === "puzzle" && step.puzzle === id && !this.state.finished) this.completeStep(step);
+  }
+
   /** Dipanggil React setelah dialog + soal (jika ada) pada langkah ini selesai. */
   finishEncounter(stepId: string): void {
     const step = this.currentStep();
@@ -154,11 +183,17 @@ export class QuestStore {
   }
 
   private completeStep(step: StepDef) {
-    const nextIndex = this.state.stepIndex + 1;
+    let nextIndex = this.state.stepIndex + 1;
+    let bonusSteps = 0;
+    // Teka-teki yang sudah terpecahkan lebih awal langsung dianggap selesai.
+    while (this.def.steps[nextIndex]?.kind === "puzzle" && this.state.effects.includes(`puzzle:${this.def.steps[nextIndex].puzzle}`)) {
+      nextIndex++;
+      bonusSteps++;
+    }
     const finished = nextIndex >= this.def.steps.length;
     this.set({
       stepIndex: nextIndex,
-      xp: this.state.xp + this.def.xp_per_step + (finished ? this.def.xp_completion_bonus : 0),
+      xp: this.state.xp + this.def.xp_per_step * (1 + bonusSteps) + (finished ? this.def.xp_completion_bonus : 0),
       effects: step.effect && !this.state.effects.includes(step.effect) ? [...this.state.effects, step.effect] : this.state.effects,
       finished,
     });

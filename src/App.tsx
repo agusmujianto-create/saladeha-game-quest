@@ -222,7 +222,8 @@ export default function App() {
 
   if (!active) return null;
   const { pkg } = active;
-  const levelQuest = questsFor(pkg).find((l) => l.level === level)!.quest;
+  const levelEntry = questsFor(pkg).find((l) => l.level === level)!;
+  const levelQuest = levelEntry.quest;
 
   if (screen === "levels") {
     return (
@@ -244,7 +245,7 @@ export default function App() {
 
   if (screen === "intro") {
     const info = LEVEL_INFO[level];
-    const world = WORLDS[pkg.world];
+    const world = levelEntry.world;
     return (
       <div className="screen">
         <div className="panel intro">
@@ -262,7 +263,12 @@ export default function App() {
           <ul className="howto">
             <li>{isTouch ? "Geser joystick untuk berjalan" : "W A S D / panah untuk berjalan"}</li>
             <li>{isTouch ? "Tekan ✋ untuk bicara dan mengambil benda" : "E atau Spasi untuk bicara dan mengambil benda"}</li>
-            <li>Ikuti tanda ! dan panah kuning</li>
+            {levelQuest.guide !== false && <li>Ikuti tanda ! dan panah kuning</li>}
+            {levelQuest.howto?.map((h) => (
+              <li key={h} className="howto-hard">
+                {h}
+              </li>
+            ))}
           </ul>
           <button
             className="btn-primary"
@@ -341,7 +347,7 @@ function Play(props: {
   const profile = gradeProfile(pkg.grade);
   const ctx = useMemo<GameContext>(() => {
     const stick: VirtualStick = { x: 0, y: 0 };
-    return { bridge: createBridge(), store: new QuestStore(quest, initial), look, stick, scene: WORLDS[pkg.world].scene };
+    return { bridge: createBridge(), store: new QuestStore(quest, initial), look, stick, scene: WORLDS[quest.world].scene };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { bridge, store } = ctx;
@@ -354,6 +360,8 @@ function Play(props: {
   const [focusLabel, setFocusLabel] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [celebrated, setCelebrated] = useState(!!initial?.finished);
+  const [hearts, setHearts] = useState<{ hearts: number; max: number } | null>(null);
+  const hasPuzzles = quest.steps.some((s) => s.kind === "puzzle");
 
   const progressRef = useRef(onProgress);
   progressRef.current = onProgress;
@@ -381,6 +389,15 @@ function Play(props: {
 
   useEffect(() => {
     const offFocus = bridge.toReact.on("focus:changed", ({ label }) => setFocusLabel(label));
+    const offHearts = bridge.toReact.on("hearts", (h) => setHearts(h));
+    const offPuzzle = bridge.toReact.on("puzzle:solved", ({ id }) => {
+      const before = store.get().stepIndex;
+      store.solvePuzzle(id);
+      if (store.get().stepIndex > before) {
+        sound.play("step");
+        flash(`Gerbang terbuka! +${store.def.xp_per_step} XP`);
+      } else flash("Gerbang terbuka!");
+    });
     const offInteract = bridge.toReact.on("interact", ({ targetId }) => {
       const enc = store.interact(targetId);
       if (!enc) return;
@@ -415,6 +432,8 @@ function Play(props: {
     return () => {
       offFocus();
       offInteract();
+      offHearts();
+      offPuzzle();
     };
   }, [bridge, store, levelQuestions, queue, flash]);
 
@@ -435,6 +454,24 @@ function Play(props: {
         pending={queue.pending}
         onMap={onExit}
       />
+      {(hearts || hasPuzzles) && !done && (
+        <div className="play-tools">
+          {hearts && (
+            <div className="hearts" aria-label={`Nyawa ${hearts.hearts} dari ${hearts.max}`}>
+              {Array.from({ length: hearts.max }, (_, i) => (
+                <span key={i} className={i < hearts.hearts ? "" : "lost"}>
+                  ❤️
+                </span>
+              ))}
+            </div>
+          )}
+          {hasPuzzles && (
+            <button className="reset-btn" onClick={() => bridge.toGame.emit("puzzle:reset")}>
+              ↺ Ulang teka-teki
+            </button>
+          )}
+        </div>
+      )}
       {isTouch && !overlay && !done && <TouchControls stick={ctx.stick} actionLabel={focusLabel} onAction={() => bridge.toGame.emit("input:action")} />}
       {toast && <Toast text={toast} />}
       {overlay?.kind === "dialog" && (
