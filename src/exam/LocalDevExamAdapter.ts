@@ -1,5 +1,5 @@
 import devKeys from "../content/dev-keys/dev-keys.json";
-import { PACKAGES } from "../content/catalog";
+import { PACKAGES } from "../content/dev-packages";
 import { scoreExam, type KeyedQuestion } from "./scoring";
 import type { AnswerPayload, ExamAdapter, ExamResult, ExamSession, PublicQuestion } from "./types";
 

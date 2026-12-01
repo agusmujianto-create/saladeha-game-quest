@@ -1,5 +1,3 @@
-import fiqih4 from "./packages/k4-fiqih.json";
-import ipas4 from "./packages/k4-ipas.json";
 import villageHariRaya from "./quests/village-hariraya.json";
 import villageRiver from "./quests/village-river.json";
 import forestBuah from "./quests/forest-buah.json";
@@ -28,7 +26,7 @@ export const QUESTS: Record<string, QuestDef> = Object.fromEntries(
   [villageHariRaya, villageRiver, forestBuah, forestLayu, valleyHikmah].map((q) => [q.id, q as QuestDef]),
 );
 
-/** Isi paket seperti yang disimpan di bank soal (tanpa kunci jawaban). */
+/** Isi paket seperti yang disimpan di bank soal (tanpa kunci jawaban). Di produksi datang dari server. */
 export interface PackageDef {
   package_id: string;
   title: string;
@@ -42,7 +40,6 @@ export interface PackageDef {
   questions: PublicQuestion[];
 }
 
-export const PACKAGES: PackageDef[] = [fiqih4 as PackageDef, ipas4 as PackageDef];
 
 export const LEVEL_INFO: Record<Level, { name: string; stars: string; desc: string }> = {
   mudah: { name: "Penjelajah", stars: "⭐", desc: "Mengingat & memahami" },

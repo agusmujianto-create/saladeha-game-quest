@@ -65,7 +65,7 @@ tanpa file audio dan **tanpa musik instrumen**. Ada tombol 🔊/🔇.
 src/
   game/bridge.ts          kontrak event bertipe React <-> Phaser (tanpa global)
   game/scenes/            BootScene (muat aset), WorldScene (dasar semua dunia),
-                          LostRiverScene, ScienceForestScene
+                          LostRiverScene, ScienceForestScene, WisdomValleyScene
   content/catalog.ts      dunia, misi, paket, info level, profil jenjang
   content/packages/       paket UAS per kelas & mapel (soal tanpa kunci)
   content/quests/         misi per level, berisi slot tantangan (ask)
@@ -78,21 +78,46 @@ src/
   exam/types.ts           port ExamAdapter (start / submitAnswer / finalize)
   exam/AnswerQueue.ts     simpan per jawaban, idempotency key, coba-ulang otomatis
   exam/scoring.ts         skor berbobot (fungsi murni, ada tes)
-  exam/LocalDevExamAdapter.ts   adapter DEV tanpa server
+  exam/LocalDevExamAdapter.ts   adapter DEV tanpa server (hanya mode dev)
+  exam/SupabaseExamAdapter.ts   adapter produksi: RPC quest_* dengan token sesi
+  components/JoinScreen.tsx     kode ruang → pilih nama → PIN
+supabase/migrations/      skema & seed untuk database salamdeha.org
+scripts/build-seed.mjs    membuat SQL seed dari paket JSON
 ```
 
-## ⚠️ Sebelum dipakai untuk ujian sungguhan
+## Mode dev vs mode Supabase (ujian nyata)
 
-`LocalDevExamAdapter` menyimpan **kunci jawaban di bundle browser** (`content/dev-keys/dev-keys.json`).
-Itu hanya untuk pengembangan. Untuk ujian:
+| | Mode dev (bawaan) | Mode Supabase (`VITE_QUEST_MODE=supabase`) |
+|---|---|---|
+| Soal | `src/content/packages/*.json` | tabel `quest_questions` di Supabase salamdeha.org |
+| Kunci jawaban | `content/dev-keys/` (ikut ke browser) | tabel `quest_answer_keys`, tidak pernah ke browser |
+| Nilai | dihitung di browser (simulasi) | dihitung server di `quest_finalize` |
+| Masuk | langsung | kode ruang dari guru → pilih nama → PIN 4 digit |
 
-1. Buat tabel + RPC Supabase (`quest_start`, `quest_submit_answer`, `quest_finalize`) di repo `salamdeha`,
-   kunci jawaban hanya dibaca fungsi `SECURITY DEFINER`.
-2. Tulis `SupabaseExamAdapter` yang memanggil RPC tersebut, ganti `adapter` di `App.tsx`.
-3. Hapus `dev-keys/` dan `LocalDevExamAdapter` dari build produksi.
-4. Login siswa: kode kelas + pilih nama + PIN (siswa SD tidak punya akun email).
+Build mode Supabase **tidak memuat** soal & kunci lokal sama sekali (modul `exam/dev.ts` dihapus saat build).
 
-Adapter dev sengaja mensimulasikan jaringan putus (15%) agar alur "mencoba lagi" teruji.
+### Memasang ke Supabase salamdeha.org
+
+1. Di Supabase **SQL Editor**, jalankan berurutan (idempotent, tanpa BEGIN/COMMIT, ditutup tabel ringkasan):
+   - `supabase/migrations/20261201_quest_001_schema.sql` — 8 tabel `quest_*` + RLS + fungsi RPC
+   - `supabase/migrations/20261201_quest_002_seed_packages.sql` — paket & kunci (dibuat `node scripts/build-seed.mjs`)
+2. Vercel → proyek game → Settings → Environment Variables (lihat `.env.example`):
+   `VITE_QUEST_MODE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (kunci **publik**), lalu Redeploy.
+
+### Menjalankan ujian (sementara lewat SQL Editor, sebelum ada dashboard guru)
+
+```sql
+-- 1) Buat/cetak PIN siswa satu kelas (hanya tampil sekali; jalankan ulang = PIN baru)
+select * from public.quest_reset_pins('<class_id>');
+-- 2) Buka ruang ujian 90 menit → tulis "code" di papan
+select public.quest_open_room('k4-fiqih', '<class_id>', 90);
+-- 3) Lihat hasil
+select s.name, q.score, q.status, q.result->'breakdown' as rincian, q.submitted_at
+from public.quest_sessions q join public.students s on s.id = q.student_id
+join public.quest_rooms r on r.id = q.room_id where r.code = '<KODE>' order by s.name;
+```
+
+`class_id` diambil dari tabel `classes` tahun ajaran berjalan (mis. SD 4 2026/2027).
 
 ## Aset yang dibutuhkan dari ilustrator
 

@@ -4,21 +4,32 @@ import { createBridge, type VirtualStick } from "./game/bridge";
 import type { GameContext } from "./game/context";
 import { artUrl } from "./game/art/manifest";
 import { QuestStore, type DialogLine, type QuestDef, type QuestState } from "./state/quest";
-import { LocalDevExamAdapter } from "./exam/LocalDevExamAdapter";
+import type { LocalDevExamAdapter } from "./exam/LocalDevExamAdapter";
+import { SupabaseExamAdapter, type JoinedExam } from "./exam/SupabaseExamAdapter";
 import { AnswerQueue } from "./exam/AnswerQueue";
 import type { ExamAdapter, ExamResult, ExamSession, Level, PublicQuestion } from "./exam/types";
 import { GameContainer } from "./components/GameContainer";
 import { TouchControls } from "./components/TouchControls";
 import { DialogBox, Hud, MuteButton, QuestComplete, QuestionPanel, ResultPanel, Toast, speak } from "./components/Overlays";
 import { ExamSelect, LevelMap, progressKey } from "./components/WorldMap";
+import { JoinScreen } from "./components/JoinScreen";
 import { sound } from "./audio/sound";
 
+/**
+ * Mode "supabase": ujian nyata lewat RPC salamdeha.org (soal & nilai di server).
+ * Mode "dev": paket & kunci lokal, tanpa server. Ditentukan saat build (VITE_QUEST_MODE),
+ * sehingga di build produksi kode & soal mode dev tidak ikut ter-bundle.
+ */
+const REMOTE_MODE = import.meta.env.VITE_QUEST_MODE === "supabase";
+const remote: SupabaseExamAdapter | null =
+  REMOTE_MODE && import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
+    ? new SupabaseExamAdapter(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY)
+    : null;
+
 const PROGRESS_KEY = "sq-dev-progress";
-const devAdapter = new LocalDevExamAdapter({ failRate: 0.15 });
-const adapter: ExamAdapter = devAdapter;
 
 type Look = "boy" | "girl";
-type Screen = "title" | "character" | "exams" | "levels" | "intro" | "play" | "submitting" | "result";
+type Screen = "title" | "join" | "character" | "exams" | "levels" | "intro" | "play" | "submitting" | "result";
 type Progress = Record<string, QuestState>;
 
 interface Saved {
@@ -44,7 +55,7 @@ const withRetry = async <T,>(fn: () => Promise<T>, tries = 4): Promise<T> => {
     try {
       return await fn();
     } catch (e) {
-      if (attempt >= tries) throw e;
+      if (attempt >= tries || (e as { permanent?: boolean }).permanent) throw e;
       await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
     }
   }
@@ -67,9 +78,19 @@ export default function App() {
   const [level, setLevel] = useState<Level>("mudah");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dev, setDev] = useState<{ adapter: LocalDevExamAdapter; packages: PackageDef[] } | null>(null);
+  const [studentName, setStudentName] = useState<string | null>(null);
+
+  // Mode dev: muat paket & adapter lokal. Cabang ini dihapus saat build mode supabase.
+  useEffect(() => {
+    if (import.meta.env.VITE_QUEST_MODE !== "supabase") {
+      void import("./exam/dev").then((m) => setDev({ adapter: m.devAdapter, packages: m.devPackages }));
+    }
+  }, []);
+  const adapter: ExamAdapter | null = remote ?? dev?.adapter ?? null;
 
   useEffect(() => {
-    if (screen === "title") return;
+    if (screen === "title" || REMOTE_MODE) return;
     try {
       localStorage.setItem(PROGRESS_KEY, JSON.stringify({ look, grade, progress }));
     } catch {
@@ -77,16 +98,63 @@ export default function App() {
     }
   }, [look, grade, progress, screen]);
 
-  const begin = (resume: boolean) => {
+  // Mode supabase: progres permainan disimpan ke server (bisa lanjut di perangkat lain).
+  useEffect(() => {
+    if (!remote || !active || active.session.status !== "in_progress") return;
+    const prefix = `${active.pkg.package_id}:`;
+    const mine = Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(prefix)));
+    if (!Object.keys(mine).length) return;
+    const id = window.setTimeout(() => void remote.saveProgress(mine).catch(() => undefined), 800);
+    return () => window.clearTimeout(id);
+  }, [progress, active]);
+
+  const queueFor = (s: ExamSession) => {
+    const q = new AnswerQueue(adapter!, s.session_id);
+    for (const id of Object.keys(s.saved_answers)) {
+      q.confirmed.add(id);
+      q.locked.add(id);
+    }
+    return q;
+  };
+
+  const afterJoin = (j: JoinedExam, fresh: boolean) => {
+    setStudentName(j.student.name);
+    setProgress(j.progress);
+    setActive({ pkg: j.pkg, session: j.session, queue: queueFor(j.session) });
+    if (j.session.status === "graded" && j.result) {
+      setResults({ [j.pkg.package_id]: j.result });
+      setScreen("result");
+    } else setScreen(fresh && !Object.keys(j.progress).length ? "character" : "levels");
+  };
+
+  const begin = async (resume: boolean) => {
     sound.unlock();
     sound.play("select");
+    setError(null);
+    if (remote) {
+      if (!resume) return setScreen("join");
+      setBusy(true);
+      try {
+        const j = await withRetry(async () => {
+          const x = await remote.resume();
+          if (!x) throw new Error("Sesi tidak ditemukan. Masuk lagi dengan kode ruang.");
+          return x;
+        });
+        afterJoin(j, false);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Gagal melanjutkan ujian.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (resume && saved) {
       setProgress(saved.progress);
       setLook(saved.look);
       setGrade(saved.grade);
       setScreen("exams");
     } else {
-      devAdapter.reset();
+      dev?.adapter.reset();
       setProgress({});
       setResults({});
       setScreen("character");
@@ -94,17 +162,13 @@ export default function App() {
   };
 
   const openPackage = async (pkg: PackageDef) => {
+    if (!adapter) return;
     sound.play("submit");
     setError(null);
     setBusy(true);
     try {
       const s = await withRetry(() => adapter.start(pkg.package_id));
-      const q = new AnswerQueue(adapter, s.session_id);
-      for (const id of Object.keys(s.saved_answers)) {
-        q.confirmed.add(id);
-        q.locked.add(id);
-      }
-      setActive({ pkg, session: s, queue: q });
+      setActive({ pkg, session: s, queue: queueFor(s) });
       if (s.status === "graded") {
         const r = await withRetry(() => adapter.finalize(s.session_id));
         setResults((x) => ({ ...x, [pkg.package_id]: r }));
@@ -119,9 +183,13 @@ export default function App() {
   };
 
   const submitExam = async () => {
-    if (!active) return;
+    if (!active || !adapter) return;
     setScreen("submitting");
     await active.queue.drain();
+    if (remote) {
+      const mine = Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${active.pkg.package_id}:`)));
+      await remote.saveProgress(mine).catch(() => undefined);
+    }
     const r = await withRetry(() => adapter.finalize(active.session.session_id), 50);
     setResults((x) => ({ ...x, [active.pkg.package_id]: r }));
     sound.play("complete");
@@ -131,7 +199,7 @@ export default function App() {
   const onProgress = useCallback((key: string, s: QuestState) => setProgress((p) => ({ ...p, [key]: s })), []);
 
   if (screen === "title") {
-    const canResume = !!saved && Object.keys(saved.progress).length > 0;
+    const canResume = remote ? remote.hasStoredSession() : !!saved && Object.keys(saved.progress).length > 0;
     return (
       <div className="screen title-screen">
         <div className="title-card">
@@ -146,17 +214,22 @@ export default function App() {
             <img src={artUrl("girl-down-0")} alt="" />
           </div>
           {canResume && (
-            <button className="btn-primary" onClick={() => begin(true)}>
-              Lanjutkan Petualangan
+            <button className="btn-primary" disabled={busy} onClick={() => begin(true)}>
+              {remote ? "Lanjutkan Ujian" : "Lanjutkan Petualangan"}
             </button>
           )}
-          <button className={canResume ? "btn-ghost" : "btn-primary"} onClick={() => begin(false)}>
-            Mulai Baru
+          <button className={canResume ? "btn-ghost" : "btn-primary"} disabled={busy || (!remote && !dev)} onClick={() => begin(false)}>
+            {remote ? "Masuk Ujian" : "Mulai Baru"}
           </button>
-          <p className="dev-tag">Prototype · mode dev (tanpa server)</p>
+          {error && <p className="err">{error}</p>}
+          <p className="dev-tag">{remote ? "Terhubung ke server Salamdeha" : REMOTE_MODE ? "Konfigurasi server belum diisi" : "Prototype · mode dev (tanpa server)"}</p>
         </div>
       </div>
     );
+  }
+
+  if (screen === "join" && remote) {
+    return <JoinScreen remote={remote} onJoined={(j) => afterJoin(j, true)} onBack={() => setScreen("title")} />;
   }
 
   if (screen === "character") {
@@ -183,7 +256,7 @@ export default function App() {
             className="btn-primary"
             onClick={() => {
               sound.play("submit");
-              setScreen("exams");
+              setScreen(remote ? "levels" : "exams");
             }}
           >
             Pilih
@@ -196,7 +269,7 @@ export default function App() {
   if (screen === "exams") {
     return (
       <>
-        <ExamSelect grade={grade} onGrade={setGrade} progress={progress} results={results} onOpen={openPackage} />
+        <ExamSelect packages={dev?.packages ?? []} grade={grade} onGrade={setGrade} progress={progress} results={results} onOpen={openPackage} />
         {(busy || error) && (
           <div className="modal-wrap">
             <div className="panel">
@@ -238,7 +311,7 @@ export default function App() {
           setScreen(progress[progressKey(pkg.package_id, lv)] ? "play" : "intro");
         }}
         onSubmit={submitExam}
-        onBack={() => setScreen("exams")}
+        onBack={remote ? undefined : () => setScreen("exams")}
       />
     );
   }
@@ -322,7 +395,20 @@ export default function App() {
     const xp = pkg.levels.reduce((n, l) => n + (progress[progressKey(pkg.package_id, l.level)]?.xp ?? 0), 0);
     return (
       <div className="screen">
-        <ResultPanel result={result} xp={xp} title={`${pkg.title} Kelas ${pkg.grade}`} onBack={() => setScreen("exams")} />
+        <ResultPanel
+          result={result}
+          xp={xp}
+          title={`${pkg.title} Kelas ${pkg.grade}`}
+          studentName={studentName}
+          backLabel={remote ? "Selesai" : "Kembali ke Daftar Ujian"}
+          onBack={() => {
+            if (remote) {
+              remote.forget();
+              setActive(null);
+              setScreen("title");
+            } else setScreen("exams");
+          }}
+        />
       </div>
     );
   }

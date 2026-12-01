@@ -20,6 +20,8 @@ export class AnswerQueue {
   private listeners = new Set<() => void>();
   status: SaveStatus = "idle";
   confirmed = new Set<string>();
+  /** Jawaban yang ditolak server secara permanen. */
+  failed: Array<{ questionId: string; reason: string }> = [];
   /** Soal yang sudah dijawab di game (terkunci), terlepas dari status simpan. */
   locked = new Set<string>();
 
@@ -59,7 +61,13 @@ export class AnswerQueue {
         await this.adapter.submitAnswer(this.sessionId, job.questionId, job.answer, job.key);
         this.confirmed.add(job.questionId);
         this.jobs.shift();
-      } catch {
+      } catch (e) {
+        if ((e as { permanent?: boolean }).permanent) {
+          // Tidak bisa disimpan (mis. ujian sudah dikumpulkan / ruang ditutup): hentikan, laporkan.
+          this.failed.push({ questionId: job.questionId, reason: (e as Error).message });
+          this.jobs.shift();
+          continue;
+        }
         job.attempts++;
         this.status = "retrying";
         this.notify();

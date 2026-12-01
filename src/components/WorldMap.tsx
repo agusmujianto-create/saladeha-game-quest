@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LEVEL_INFO, PACKAGES, questsFor, type PackageDef } from "../content/catalog";
+import { LEVEL_INFO, questsFor, type PackageDef } from "../content/catalog";
 import { artUrl } from "../game/art/manifest";
 import type { QuestState } from "../state/quest";
 import type { AnswerQueue } from "../exam/AnswerQueue";
@@ -11,21 +11,22 @@ export const progressKey = (pkg: string, level: Level) => `${pkg}:${level}`;
 // ---------- daftar ujian ----------
 
 export function ExamSelect(props: {
+  packages: PackageDef[];
   grade: number;
   onGrade: (g: number) => void;
   progress: Record<string, QuestState>;
   results: Record<string, ExamResult>;
   onOpen: (pkg: PackageDef) => void;
 }) {
-  const { grade, onGrade, progress, results, onOpen } = props;
-  const list = PACKAGES.filter((p) => p.grade === grade);
+  const { packages, grade, onGrade, progress, results, onOpen } = props;
+  const list = packages.filter((p) => p.grade === grade);
   return (
     <div className="screen map-screen">
       <div className="map">
         <h2 className="map-title">Pilih Ujian</h2>
         <div className="grade-tabs" role="tablist">
           {[1, 2, 3, 4, 5, 6].map((g) => {
-            const has = PACKAGES.some((p) => p.grade === g);
+            const has = packages.some((p) => p.grade === g);
             return (
               <button key={g} role="tab" aria-selected={g === grade} className={`grade-tab ${g === grade ? "on" : ""}`} disabled={!has} onClick={() => onGrade(g)} title={has ? "" : "Soal belum tersedia"}>
                 Kelas {g}
@@ -95,7 +96,7 @@ export function LevelMap(props: {
   queue: AnswerQueue;
   onEnter: (level: Level) => void;
   onSubmit: () => void;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   const { pkg, look, progress, queue, onEnter, onSubmit, onBack } = props;
   const [, force] = useState(0);
@@ -155,9 +156,11 @@ export function LevelMap(props: {
               {queue.pending > 0 ? " · menyimpan…" : " · tersimpan"}
             </span>
           </div>
-          <button className="btn-ghost map-back" onClick={onBack}>
-            ← Daftar Ujian
-          </button>
+          {onBack && (
+            <button className="btn-ghost map-back" onClick={onBack}>
+              ← Daftar Ujian
+            </button>
+          )}
           <button className="btn-primary map-submit" disabled={!allDone} onClick={() => setConfirm(true)}>
             📨 Kumpulkan Jawaban
           </button>

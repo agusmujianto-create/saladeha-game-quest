@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isCorrect, scoreExam, type KeyedQuestion, type ScoringConfig } from "./scoring";
-import { PACKAGES, questsFor } from "../content/catalog";
+import { questsFor } from "../content/catalog";
+import { PACKAGES } from "../content/dev-packages";
 import devKeys from "../content/dev-keys/dev-keys.json";
 
 const cfg: ScoringConfig = { weights: { mudah: 40, menengah: 30, hots: 20, proses: 10 } };

@@ -1153,3 +1153,72 @@ h2 {
   font-size: 15px;
   padding: 4px 12px;
 }
+
+/* ---------- masuk ujian ---------- */
+.code-input {
+  display: block;
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 10px;
+  text-align: center;
+  text-transform: uppercase;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: #fff;
+}
+.name-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.name-btn {
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink);
+  padding: 10px 8px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 6px 0 12px;
+}
+.pin-dots span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: #fff;
+}
+.pin-dots span.on {
+  background: var(--green);
+}
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 8px;
+  justify-content: center;
+}
+.pin-key {
+  height: 60px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 26px;
+  font-weight: 800;
+}
+.pin-key:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--ink);
+}

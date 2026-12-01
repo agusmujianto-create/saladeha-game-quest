@@ -301,14 +301,15 @@ export function Toast({ text }: { text: string }) {
 
 // ---------- hasil ----------
 
-export function ResultPanel({ result, xp, title, onBack }: { result: ExamResult; xp: number; title: string; onBack: () => void }) {
+export function ResultPanel(props: { result: ExamResult; xp: number; title: string; studentName?: string | null; backLabel?: string; onBack: () => void }) {
+  const { result, xp, title, studentName, backLabel, onBack } = props;
   return (
     <div className="modal-wrap">
       <div className="result">
         <Confetti />
         <div className="result-badge">🏆</div>
         <h2>{title} Selesai!</h2>
-        <p className="result-sub">Ketiga level sudah kamu selesaikan</p>
+        <p className="result-sub">{studentName ? `${studentName} · ` : ""}Ketiga level sudah kamu selesaikan</p>
         <div className="result-grid">
           <div className="result-card">
             <div className="result-num">{result.score}</div>
@@ -340,7 +341,7 @@ export function ResultPanel({ result, xp, title, onBack }: { result: ExamResult;
           {!result.process_measured && " Komponen Proses (10%) belum diukur, jadi bobot level dinormalisasi."}
         </p>
         <button className="btn-primary" onClick={onBack}>
-          Kembali ke Daftar Ujian
+          {backLabel ?? "Kembali ke Daftar Ujian"}
         </button>
       </div>
     </div>
