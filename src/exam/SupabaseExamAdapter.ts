@@ -30,8 +30,13 @@ const MESSAGES: Record<string, string> = {
   QUEST_ALREADY_SUBMITTED: "Jawaban sudah dikumpulkan.",
   QUEST_ANSWER_LOCKED: "Jawaban soal ini sudah tersimpan sebelumnya.",
   QUEST_QUESTION_NOT_IN_PACKAGE: "Soal bukan bagian dari paket ujian ini.",
+  QUEST_CLASS_CODE_INVALID: "Kode kelas tidak dikenal. Periksa lagi kode di kartumu.",
+  QUEST_NO_PIN: "Kamu belum punya PIN. Minta guru membuatkan PIN.",
+  QUEST_LOGIN_INVALID: "Waktu masuk sudah habis. Silakan masuk lagi.",
+  QUEST_FORBIDDEN: "Akun ini tidak punya akses admin.",
+  HTTP_404: "Fitur ini belum aktif di server. Hubungi admin sekolah.",
 };
-const PERMANENT = new Set(["QUEST_ROOM_CLOSED", "QUEST_NOT_IN_CLASS", "QUEST_PIN_WRONG", "QUEST_PIN_LOCKED", "QUEST_SESSION_INVALID", "QUEST_SESSION_INVALIDATED", "QUEST_ALREADY_SUBMITTED", "QUEST_ANSWER_LOCKED", "QUEST_QUESTION_NOT_IN_PACKAGE"]);
+const PERMANENT = new Set(["QUEST_ROOM_CLOSED", "QUEST_NOT_IN_CLASS", "QUEST_PIN_WRONG", "QUEST_PIN_LOCKED", "QUEST_SESSION_INVALID", "QUEST_SESSION_INVALIDATED", "QUEST_ALREADY_SUBMITTED", "QUEST_ANSWER_LOCKED", "QUEST_QUESTION_NOT_IN_PACKAGE", "QUEST_CLASS_CODE_INVALID", "QUEST_NO_PIN", "QUEST_LOGIN_INVALID", "QUEST_FORBIDDEN"]);
 
 export interface RoomInfo {
   room_id: string;
@@ -64,6 +69,19 @@ export interface JoinedExam {
 }
 
 const TOKEN_KEY = "sq-token";
+const STUDENT_KEY = "sq-student";
+
+export interface ClassInfo {
+  class_id: string;
+  class_name: string;
+  students: Array<{ id: string; name: string }>;
+}
+
+export interface StudentHome {
+  student: { id: string; name: string };
+  class_name: string | null;
+  exams: Array<{ room_id: string; package_id: string; title: string; grade: number; subject_label: string; closes_at: string; session_status: string | null }>;
+}
 
 export class SupabaseExamAdapter implements ExamAdapter {
   private token: string | null = null;
@@ -96,6 +114,64 @@ export class SupabaseExamAdapter implements ExamAdapter {
     }
     throw new QuestError(code, MESSAGES[code] ?? "Server sedang bermasalah. Mencoba lagi…", PERMANENT.has(code));
   }
+
+  // ---------- akun siswa (kode kelas + nama + PIN) ----------
+
+  classLookup(code: string) {
+    return this.rpc<ClassInfo>("quest_class_lookup", { p_code: code });
+  }
+
+  async studentLogin(code: string, studentId: string, pin: string) {
+    const r = await this.rpc<{ token: string; student: { id: string; name: string }; class_name: string }>("quest_student_login", {
+      p_code: code,
+      p_student_id: studentId,
+      p_pin: pin,
+    });
+    try {
+      localStorage.setItem(STUDENT_KEY, r.token);
+    } catch {
+      /* mode privat */
+    }
+    return r;
+  }
+
+  private studentToken() {
+    try {
+      return localStorage.getItem(STUDENT_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  isStudentLoggedIn() {
+    return !!this.studentToken();
+  }
+
+  async studentHome(): Promise<StudentHome> {
+    try {
+      return await this.rpc<StudentHome>("quest_student_home", { p_token: this.studentToken() });
+    } catch (e) {
+      if (e instanceof QuestError && e.code === "QUEST_LOGIN_INVALID") this.studentLogout();
+      throw e;
+    }
+  }
+
+  async joinRoom(roomId: string) {
+    return this.accept(await this.rpc<JoinPayload>("quest_join_room", { p_token: this.studentToken(), p_room_id: roomId }));
+  }
+
+  studentLogout() {
+    const t = this.studentToken();
+    if (t) void this.rpc("quest_student_logout", { p_token: t }).catch(() => undefined);
+    this.forget();
+    try {
+      localStorage.removeItem(STUDENT_KEY);
+    } catch {
+      /* abaikan */
+    }
+  }
+
+  // ---------- ruang ujian dengan kode (jalur lama, tetap didukung) ----------
 
   lookupRoom(code: string) {
     return this.rpc<RoomInfo>("quest_room_lookup", { p_code: code });

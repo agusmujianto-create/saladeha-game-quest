@@ -1252,3 +1252,226 @@ h2 {
 .stim-line {
   text-align: start;
 }
+
+/* ---------- beranda siswa ---------- */
+.empty-exams {
+  font-size: 18px;
+  font-weight: 700;
+  background: #fff;
+  border: 3px dashed #c9bfa5;
+  border-radius: 16px;
+  padding: 14px;
+}
+.exam-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+.exam-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--sun);
+  box-shadow: 0 3px 0 var(--ink);
+  padding: 12px 14px;
+  font-size: 17px;
+  text-align: left;
+}
+.exam-item:disabled {
+  background: #dff3e4;
+}
+
+/* ---------- admin ---------- */
+.admin {
+  min-height: 100%;
+  height: auto;
+  overflow-y: auto;
+  background: #f4f1e8;
+  padding: 16px;
+  font-family: "Baloo 2", system-ui, sans-serif;
+}
+html:has(.admin),
+html:has(.admin) body,
+html:has(.admin) #root {
+  overflow: auto;
+  height: auto;
+  background: #f4f1e8;
+}
+.admin h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.admin-head {
+  max-width: 900px;
+  margin: 0 auto 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.admin-card {
+  max-width: 900px;
+  margin: 0 auto 12px;
+  background: #fff;
+  border: 2px solid #d8d0bd;
+  border-radius: 16px;
+  padding: 16px;
+}
+.admin-login {
+  max-width: 380px;
+  display: grid;
+  gap: 10px;
+}
+.admin-login label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+.admin-login input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 2px solid #c9bfa5;
+  border-radius: 10px;
+}
+.admin-btn {
+  font: inherit;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  padding: 6px 14px;
+}
+.admin-btn.primary {
+  background: var(--sun);
+}
+.admin-btn.small {
+  padding: 2px 10px;
+  font-size: 14px;
+}
+.admin-btn:disabled {
+  opacity: 0.5;
+}
+.admin-link {
+  font: inherit;
+  border: 0;
+  background: none;
+  color: var(--green-d);
+  font-weight: 700;
+  padding: 0;
+}
+.admin-err {
+  max-width: 900px;
+  margin: 0 auto 10px;
+  color: #b3261e;
+  font-weight: 700;
+}
+.admin-note {
+  font-size: 14px;
+  color: #5c5646;
+}
+.admin-classes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+.admin-class {
+  font: inherit;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  border: 2px solid #c9bfa5;
+  border-radius: 12px;
+  background: #fffaf0;
+  padding: 10px 12px;
+}
+.admin-class b {
+  font-size: 20px;
+}
+.admin-class .ok {
+  color: var(--green-d);
+  font-weight: 800;
+}
+.admin-code {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 6px 0 12px;
+}
+.admin-code b {
+  font-size: 30px;
+  letter-spacing: 6px;
+}
+.admin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e6dfcc;
+}
+.pin-cell {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--green-d);
+}
+.print-cards {
+  display: none;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .admin {
+    background: #fff;
+    padding: 0;
+  }
+  .print-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+  }
+  .login-card {
+    border: 2px dashed #333;
+    border-radius: 6mm;
+    padding: 5mm 6mm;
+    break-inside: avoid;
+  }
+  .lc-title {
+    font-weight: 800;
+    font-size: 16pt;
+  }
+  .lc-url {
+    font-size: 10pt;
+    margin-bottom: 3mm;
+  }
+  .lc-name {
+    font-size: 15pt;
+    font-weight: 800;
+    margin-bottom: 2mm;
+  }
+  .lc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .lc-big {
+    font-size: 20pt;
+    letter-spacing: 2mm;
+  }
+  .lc-note {
+    margin-top: 2mm;
+    font-size: 9pt;
+  }
+}

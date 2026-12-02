@@ -12,7 +12,7 @@ import { GameContainer } from "./components/GameContainer";
 import { TouchControls } from "./components/TouchControls";
 import { DialogBox, Hud, MuteButton, QuestComplete, QuestionPanel, ResultPanel, Toast, speak } from "./components/Overlays";
 import { ExamSelect, LevelMap, progressKey } from "./components/WorldMap";
-import { JoinScreen } from "./components/JoinScreen";
+import { StudentHomeScreen, StudentLogin } from "./components/JoinScreen";
 import { sound } from "./audio/sound";
 
 /**
@@ -29,7 +29,7 @@ const remote: SupabaseExamAdapter | null =
 const PROGRESS_KEY = "sq-dev-progress";
 
 type Look = "boy" | "girl";
-type Screen = "title" | "join" | "character" | "exams" | "levels" | "intro" | "play" | "submitting" | "result";
+type Screen = "title" | "join" | "home" | "character" | "exams" | "levels" | "intro" | "play" | "submitting" | "result";
 type Progress = Record<string, QuestState>;
 
 interface Saved {
@@ -132,21 +132,8 @@ export default function App() {
     sound.play("select");
     setError(null);
     if (remote) {
-      if (!resume) return setScreen("join");
-      setBusy(true);
-      try {
-        const j = await withRetry(async () => {
-          const x = await remote.resume();
-          if (!x) throw new Error("Sesi tidak ditemukan. Masuk lagi dengan kode ruang.");
-          return x;
-        });
-        afterJoin(j, false);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Gagal melanjutkan ujian.");
-      } finally {
-        setBusy(false);
-      }
-      return;
+      // Siswa yang sudah login langsung ke berandanya (daftar ujian).
+      return setScreen(remote.isStudentLoggedIn() ? "home" : "join");
     }
     if (resume && saved) {
       setProgress(saved.progress);
@@ -199,7 +186,7 @@ export default function App() {
   const onProgress = useCallback((key: string, s: QuestState) => setProgress((p) => ({ ...p, [key]: s })), []);
 
   if (screen === "title") {
-    const canResume = remote ? remote.hasStoredSession() : !!saved && Object.keys(saved.progress).length > 0;
+    const canResume = remote ? false : !!saved && Object.keys(saved.progress).length > 0;
     return (
       <div className="screen title-screen">
         <div className="title-card">
@@ -219,7 +206,7 @@ export default function App() {
             </button>
           )}
           <button className={canResume ? "btn-ghost" : "btn-primary"} disabled={busy || (!remote && !dev)} onClick={() => begin(false)}>
-            {remote ? "Masuk Ujian" : "Mulai Baru"}
+            {remote ? (remote.isStudentLoggedIn() ? "Lanjutkan" : "Masuk") : "Mulai Baru"}
           </button>
           {error && <p className="err">{error}</p>}
           <p className="dev-tag">{remote ? "Terhubung ke server Salamdeha" : REMOTE_MODE ? "Konfigurasi server belum diisi" : "Prototype · mode dev (tanpa server)"}</p>
@@ -229,7 +216,21 @@ export default function App() {
   }
 
   if (screen === "join" && remote) {
-    return <JoinScreen remote={remote} onJoined={(j) => afterJoin(j, true)} onBack={() => setScreen("title")} />;
+    return <StudentLogin remote={remote} onLoggedIn={() => setScreen("home")} onBack={() => setScreen("title")} />;
+  }
+
+  if (screen === "home" && remote) {
+    return (
+      <StudentHomeScreen
+        remote={remote}
+        onJoined={(j) => afterJoin(j, true)}
+        onLogout={() => {
+          remote.studentLogout();
+          setActive(null);
+          setScreen("title");
+        }}
+      />
+    );
   }
 
   if (screen === "character") {
@@ -405,7 +406,7 @@ export default function App() {
             if (remote) {
               remote.forget();
               setActive(null);
-              setScreen("title");
+              setScreen("home");
             } else setScreen("exams");
           }}
         />
