@@ -433,7 +433,8 @@ function Play(props: {
   const profile = gradeProfile(pkg.grade);
   const ctx = useMemo<GameContext>(() => {
     const stick: VirtualStick = { x: 0, y: 0 };
-    return { bridge: createBridge(), store: new QuestStore(quest, initial), look, stick, scene: WORLDS[quest.world].scene };
+    const count = session.questions.filter((q) => q.level === level).length;
+    return { bridge: createBridge(), store: new QuestStore(quest, initial, count), look, stick, scene: WORLDS[quest.world].scene };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { bridge, store } = ctx;

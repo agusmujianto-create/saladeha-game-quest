@@ -1,0 +1,66 @@
+{
+  "id": "village-kegiatan",
+  "world": "islamic-village",
+  "title": "Sehari di Desa",
+  "guide": true,
+  "intro": "Ahlan wa sahlan! Warga desa sedang menjalani kegiatan sehari-hari. Temui mereka satu per satu dan jawab tantangan yang mereka berikan.",
+  "xp_per_step": 50,
+  "xp_completion_bonus": 100,
+  "npcs": [
+    { "id": "imam", "name": "Pak Imam", "look": "imam", "x": 520, "y": 470 },
+    { "id": "scientist", "name": "Kak Ilmuwan", "look": "scientist", "x": 1420, "y": 640 },
+    { "id": "aminah", "name": "Bu Aminah", "look": "villager", "x": 360, "y": 1010 }
+  ],
+  "objects": [
+    { "id": "bin", "kind": "bin", "label": "Lihat tempat sampah", "x": 1540, "y": 760 },
+    { "id": "filter", "kind": "filter", "label": "Lihat saringan air", "x": 1240, "y": 820 }
+  ],
+  "steps": [
+    {
+      "id": "k1",
+      "kind": "talk",
+      "target": "imam",
+      "objective": "Temui Pak Imam di depan masjid",
+      "dialog": [
+        { "speaker": "imam", "text": "Assalamu'alaikum, Explorer! Ahlan wa sahlan." },
+        { "speaker": "imam", "text": "Bapak ingin tahu kegiatanmu sehari-hari. Jawab tantangan Bapak, ya." }
+      ],
+      "ask": 1,
+      "after": [{ "speaker": "imam", "text": "Mumtaz! Bu Aminah di tempat wudhu juga punya tantangan untukmu." }]
+    },
+    {
+      "id": "k2",
+      "kind": "talk",
+      "target": "aminah",
+      "objective": "Temui Bu Aminah di tempat wudhu",
+      "dialog": [{ "speaker": "aminah", "text": "Assalamu'alaikum. Ibu sedang bersiap-siap. Coba jawab tantangan Ibu." }],
+      "ask": 1,
+      "after": [{ "speaker": "aminah", "text": "Syukran! Kak Ilmuwan menunggumu di seberang jembatan." }]
+    },
+    {
+      "id": "k3",
+      "kind": "talk",
+      "target": "scientist",
+      "objective": "Seberangi jembatan, temui Kak Ilmuwan",
+      "dialog": [{ "speaker": "scientist", "text": "Ahlan! Kakak punya beberapa tantangan untukmu." }],
+      "ask": 1,
+      "after": [{ "speaker": "scientist", "text": "Jayyid jiddan! Kembalilah ke Pak Imam." }]
+    },
+    {
+      "id": "k4",
+      "kind": "talk",
+      "target": "imam",
+      "objective": "Kembali ke Pak Imam",
+      "dialog": [{ "speaker": "imam", "text": "Tantangan terakhir dari Bapak. Bismillah!" }],
+      "ask": 1,
+      "after": [{ "speaker": "imam", "text": "Barakallahu fik! Lanjutkan perjalananmu ke Science Forest." }]
+    }
+  ],
+  "idle": {
+    "imam": "Semangat belajar, Explorer!",
+    "scientist": "Belajar bahasa Arab membuka pintu ilmu.",
+    "aminah": "Ma'a salamah, hati-hati di jalan.",
+    "bin": "Tempat sampah desa.",
+    "filter": "Stasiun saringan air sungai."
+  }
+}

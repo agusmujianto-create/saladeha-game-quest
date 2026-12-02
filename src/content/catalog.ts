@@ -3,6 +3,7 @@ import villageRiver from "./quests/village-river.json";
 import forestBuah from "./quests/forest-buah.json";
 import forestLayu from "./quests/forest-layu.json";
 import valleyHikmah from "./quests/valley-hikmah.json";
+import villageKegiatan from "./quests/village-kegiatan.json";
 import type { QuestDef } from "../state/quest";
 import type { Level, PublicQuestion } from "../exam/types";
 
@@ -23,7 +24,7 @@ export const WORLDS: Record<string, WorldDef> = {
 };
 
 export const QUESTS: Record<string, QuestDef> = Object.fromEntries(
-  [villageHariRaya, villageRiver, forestBuah, forestLayu, valleyHikmah].map((q) => [q.id, q as QuestDef]),
+  [villageHariRaya, villageRiver, villageKegiatan, forestBuah, forestLayu, valleyHikmah].map((q) => [q.id, q as QuestDef]),
 );
 
 /** Isi paket seperti yang disimpan di bank soal (tanpa kunci jawaban). Di produksi datang dari server. */

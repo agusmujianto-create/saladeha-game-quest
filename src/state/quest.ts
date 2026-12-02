@@ -90,13 +90,35 @@ export type Encounter =
 
 type Listener = (s: QuestState) => void;
 
+/** Bagi `total` soal ke langkah yang bertanya. Tanpa `total`, pakai nilai `ask` di misi. */
+export function planSlots(steps: StepDef[], total?: number): number[] {
+  const asking = steps.map((s, i) => ((s.ask ?? 0) > 0 ? i : -1)).filter((i) => i >= 0);
+  if (total === undefined || !asking.length) return steps.map((s) => s.ask ?? 0);
+  const plan = steps.map(() => 0);
+  const base = Math.floor(total / asking.length);
+  let rest = total - base * asking.length;
+  for (const i of asking) {
+    plan[i] = base + (rest > 0 ? 1 : 0);
+    if (rest > 0) rest--;
+  }
+  return plan;
+}
+
 export class QuestStore {
   private state: QuestState;
   private listeners = new Set<Listener>();
   readonly def: QuestDef;
+  /** Jumlah soal yang ditanyakan di tiap langkah (indeks = langkah). */
+  private plan: number[];
 
-  constructor(def: QuestDef, initial?: Partial<QuestState>) {
+  /**
+   * @param questionCount jumlah soal level ini dari paket. Bila diisi, soal dibagi
+   *   rata ke langkah-langkah bertanya (ask > 0), sisa ke langkah awal — sehingga
+   *   misi yang sama bisa dipakai paket 4/4/3 maupun 10/10/5.
+   */
+  constructor(def: QuestDef, initial?: Partial<QuestState>, questionCount?: number) {
     this.def = def;
+    this.plan = planSlots(def.steps, questionCount);
     const base = def.base_effects ?? [];
     this.state = { stepIndex: 0, collected: [], xp: 0, effects: [...base], finished: false, ...initial };
     for (const e of base) if (!this.state.effects.includes(e)) this.state.effects = [...this.state.effects, e];
@@ -153,7 +175,7 @@ export class QuestStore {
     }
 
     if (step && !this.state.finished && step.kind !== "collect" && step.target === targetId) {
-      return { kind: "step", stepId: step.id, dialog: step.dialog ?? [], slotStart: this.slotStart(this.state.stepIndex), slotCount: step.ask ?? 0, after: step.after ?? [] };
+      return { kind: "step", stepId: step.id, dialog: step.dialog ?? [], slotStart: this.slotStart(this.state.stepIndex), slotCount: this.plan[this.state.stepIndex] ?? 0, after: step.after ?? [] };
     }
 
     const idle = this.def.idle[targetId];
@@ -201,7 +223,7 @@ export class QuestStore {
 
   /** Indeks slot pertama milik langkah ke-i (urutan soal dalam level). */
   slotStart(stepIndex: number): number {
-    return this.def.steps.slice(0, stepIndex).reduce((n, s) => n + (s.ask ?? 0), 0);
+    return this.plan.slice(0, stepIndex).reduce((n, k) => n + k, 0);
   }
 
   totalSlots(): number {

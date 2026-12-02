@@ -1,17 +1,17 @@
 -- ================================================================
--- Salamdeha Quest — 002: isi bank soal (DIBUAT OTOMATIS oleh scripts/build-seed.mjs)
--- Jangan edit manual; ubah src/content/packages/*.json lalu jalankan ulang skripnya.
--- Idempotent (upsert). Jalankan SETELAH 001. Ditutup SELECT ringkasan.
--- Status paket 'published' agar ruang ujian bisa dibuka untuk uji coba;
--- review_status tetap menandai bahwa soal masih draf dan wajib diperiksa guru.
+-- Salamdeha Quest — isi bank soal contoh
+-- DIBUAT OTOMATIS oleh scripts/build-seed.mjs — jangan edit manual; ubah file JSON-nya.
+-- Idempotent (upsert). Jalankan SETELAH migration 001. Ditutup SELECT ringkasan.
 -- ================================================================
 
--- UAS Fiqih Kelas 4 (k4-fiqih.json)
+-- UAS Fiqih Kelas 4 (k4-fiqih.json) — 11 soal
 insert into public.quest_packages (id, title, grade, subject, subject_label, duration_minutes, levels, scoring_config, status, review_status, updated_at)
 values ('k4-fiqih', 'UAS Fiqih', 4, 'fiqih', 'Fiqih', 60, '[{"level":"mudah","quest":"village-hariraya"},{"level":"menengah","quest":"forest-buah"},{"level":"hots","quest":"valley-hikmah"}]'::jsonb, '{"weights":{"mudah":40,"menengah":30,"hots":20,"proses":10}}'::jsonb, 'published', 'draf — wajib diperiksa guru Fiqih sebelum dipakai', now())
 on conflict (id) do update set title = excluded.title, grade = excluded.grade, subject = excluded.subject, subject_label = excluded.subject_label,
   duration_minutes = excluded.duration_minutes, levels = excluded.levels, scoring_config = excluded.scoring_config,
   review_status = excluded.review_status, updated_at = now();
+delete from public.quest_questions where package_id = 'k4-fiqih' and id not in ('fq4-m1', 'fq4-m2', 'fq4-m3', 'fq4-m4', 'fq4-n1', 'fq4-n2', 'fq4-n3', 'fq4-n4', 'fq4-h1', 'fq4-h2', 'fq4-h3')
+  and not exists (select 1 from public.quest_answers a where a.question_id = quest_questions.id);
 insert into public.quest_questions (id, package_id, level, order_index, competency, question_type, question_text, stimulus, options)
 values ('fq4-m1', 'k4-fiqih', 'mudah', 0, 'Mengenal waktu membayar zakat fitrah', 'single_choice', 'Zakat fitrah dibayarkan paling lambat sebelum ...', null, '[{"value":"A","label":"Shalat Idul Fitri"},{"value":"B","label":"Shalat Tarawih pertama"},{"value":"C","label":"Hari raya Idul Adha"}]'::jsonb)
 on conflict (id) do update set package_id = excluded.package_id, level = excluded.level, order_index = excluded.order_index, competency = excluded.competency,
@@ -79,12 +79,14 @@ on conflict (id) do update set package_id = excluded.package_id, level = exclude
 insert into public.quest_answer_keys (question_id, correct) values ('fq4-h3', '"B"'::jsonb)
 on conflict (question_id) do update set correct = excluded.correct;
 
--- UAS IPAS Kelas 4 (k4-ipas.json)
+-- UAS IPAS Kelas 4 (k4-ipas.json) — 11 soal
 insert into public.quest_packages (id, title, grade, subject, subject_label, duration_minutes, levels, scoring_config, status, review_status, updated_at)
 values ('k4-ipas', 'UAS IPAS', 4, 'ipas', 'IPAS', 60, '[{"level":"mudah","quest":"village-river"},{"level":"menengah","quest":"forest-layu"},{"level":"hots","quest":"valley-hikmah"}]'::jsonb, '{"weights":{"mudah":40,"menengah":30,"hots":20,"proses":10}}'::jsonb, 'published', 'draf — wajib diperiksa guru IPAS sebelum dipakai', now())
 on conflict (id) do update set title = excluded.title, grade = excluded.grade, subject = excluded.subject, subject_label = excluded.subject_label,
   duration_minutes = excluded.duration_minutes, levels = excluded.levels, scoring_config = excluded.scoring_config,
   review_status = excluded.review_status, updated_at = now();
+delete from public.quest_questions where package_id = 'k4-ipas' and id not in ('ip4-m1', 'ip4-m2', 'ip4-m3', 'ip4-m4', 'ip4-n1', 'ip4-n2', 'ip4-n3', 'ip4-n4', 'ip4-h1', 'ip4-h2', 'ip4-h3')
+  and not exists (select 1 from public.quest_answers a where a.question_id = quest_questions.id);
 insert into public.quest_questions (id, package_id, level, order_index, competency, question_type, question_text, stimulus, options)
 values ('ip4-m1', 'k4-ipas', 'mudah', 0, 'Mengenal bagian tumbuhan dan fungsinya', 'image_choice', 'Bagian tumbuhan mana yang menyerap air dari dalam tanah?', null, '[{"value":"A","label":"Bunga","image":"part-flower"},{"value":"B","label":"Daun","image":"part-leaf"},{"value":"C","label":"Akar","image":"part-root"}]'::jsonb)
 on conflict (id) do update set package_id = excluded.package_id, level = excluded.level, order_index = excluded.order_index, competency = excluded.competency,
@@ -152,7 +154,7 @@ on conflict (id) do update set package_id = excluded.package_id, level = exclude
 insert into public.quest_answer_keys (question_id, correct) values ('ip4-h3', '"B"'::jsonb)
 on conflict (question_id) do update set correct = excluded.correct;
 
-select p.id as paket, p.status, count(distinct q.id) as soal, count(distinct k.question_id) as kunci,
+select p.id as paket, p.grade as kelas, p.status, count(distinct q.id) as soal, count(distinct k.question_id) as kunci,
        count(distinct q.id) filter (where q.level = 'mudah') as mudah,
        count(distinct q.id) filter (where q.level = 'menengah') as menengah,
        count(distinct q.id) filter (where q.level = 'hots') as hots
@@ -160,4 +162,4 @@ from public.quest_packages p
 left join public.quest_questions q on q.package_id = p.id
 left join public.quest_answer_keys k on k.question_id = q.id
 where p.id in ('k4-fiqih', 'k4-ipas')
-group by p.id, p.status order by p.id;
+group by p.id, p.grade, p.status order by p.id;

@@ -1222,3 +1222,33 @@ h2 {
   transform: translateY(3px);
   box-shadow: 0 0 0 var(--ink);
 }
+
+/* ---------- teks Arab ---------- */
+.ar {
+  font-family: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+  font-size: 1.22em;
+  line-height: 1.9;
+  font-weight: 600;
+  unicode-bidi: isolate;
+}
+.rich {
+  unicode-bidi: plaintext;
+}
+.stim-line {
+  display: block;
+}
+.stimulus p.stim-text {
+  line-height: 1.7;
+}
+.option .ar {
+  font-size: 1.3em;
+}
+
+.option.opt-ar {
+  direction: rtl;
+  justify-content: flex-start;
+  text-align: right;
+}
+.stim-line {
+  text-align: start;
+}

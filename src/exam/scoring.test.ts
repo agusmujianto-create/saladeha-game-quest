@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isCorrect, scoreExam, type KeyedQuestion, type ScoringConfig } from "./scoring";
 import { questsFor } from "../content/catalog";
-import { PACKAGES } from "../content/dev-packages";
+import { PACKAGES, PRIVATE_KEYS } from "../content/dev-packages";
+import { planSlots } from "../state/quest";
 import devKeys from "../content/dev-keys/dev-keys.json";
 
 const cfg: ScoringConfig = { weights: { mudah: 40, menengah: 30, hots: 20, proses: 10 } };
@@ -54,14 +55,21 @@ describe("scoreExam berbobot per level", () => {
 });
 
 describe("konten paket", () => {
+  const keys = { ...(devKeys.keys as Record<string, unknown>), ...PRIVATE_KEYS };
   for (const pkg of PACKAGES) {
-    it(`${pkg.package_id}: jumlah slot misi = jumlah soal tiap level, semua soal punya kunci`, () => {
+    it(`${pkg.package_id}: tiap level punya misi yang bertanya, semua soal punya kunci yang valid`, () => {
       for (const { level, quest } of questsFor(pkg)) {
         const n = pkg.questions.filter((q) => q.level === level).length;
-        const slots = quest.steps.reduce((s, st) => s + (st.ask ?? 0), 0);
-        expect(slots, `${pkg.package_id}/${level}`).toBe(n);
+        expect(n, `${pkg.package_id}/${level} tanpa soal`).toBeGreaterThan(0);
+        const plan = planSlots(quest.steps, n);
+        expect(plan.reduce((a, b) => a + b, 0), `${pkg.package_id}/${level}`).toBe(n);
       }
-      for (const q of pkg.questions) expect((devKeys.keys as Record<string, unknown>)[q.id], q.id).toBeDefined();
+      for (const q of pkg.questions) {
+        const k = keys[q.id] as { correct: string | string[] } | undefined;
+        expect(k, q.id).toBeDefined();
+        const values = q.options.map((o) => o.value);
+        for (const v of Array.isArray(k!.correct) ? k!.correct : [k!.correct]) expect(values, `${q.id} kunci ${v}`).toContain(v);
+      }
     });
   }
 });

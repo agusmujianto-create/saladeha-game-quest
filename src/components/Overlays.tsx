@@ -5,6 +5,7 @@ import type { ExamResult, Level, PublicQuestion } from "../exam/types";
 import type { SaveStatus } from "../exam/AnswerQueue";
 import { LEVEL_INFO } from "../content/catalog";
 import { sound } from "../audio/sound";
+import { Rich, hasArabic, splitArabic } from "./Rich";
 
 // ---------- suara (kelas bawah) ----------
 
@@ -13,12 +14,20 @@ export function speak(text: string) {
     const synth = window.speechSynthesis;
     if (!synth) return;
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "id-ID";
-    u.rate = 0.92;
-    const v = synth.getVoices().find((x) => x.lang.startsWith("id"));
-    if (v) u.voice = v;
-    synth.speak(u);
+    const voices = synth.getVoices();
+    const idVoice = voices.find((x) => x.lang.startsWith("id"));
+    const arVoice = voices.find((x) => x.lang.startsWith("ar"));
+    // Bagian berhuruf Arab dibacakan dengan suara Arab (bila tersedia di perangkat).
+    for (const part of splitArabic(text)) {
+      const t = part.text.trim();
+      if (!t || /^[\s.,!?:;()…"“”-]+$/.test(t)) continue;
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = part.ar ? "ar-SA" : "id-ID";
+      u.rate = part.ar ? 0.8 : 0.92;
+      const v = part.ar ? arVoice : idVoice;
+      if (v) u.voice = v;
+      synth.speak(u);
+    }
   } catch {
     /* perangkat tanpa TTS */
   }
@@ -172,14 +181,22 @@ export function QuestionPanel(props: {
         {q.stimulus && (
           <div className="stimulus">
             {q.stimulus.title && <div className="stim-title">📜 {q.stimulus.title}</div>}
-            {q.stimulus.text && <p>{q.stimulus.text}</p>}
+            {q.stimulus.text && (
+              <p className="stim-text">
+                {q.stimulus.text.split(/\n/).map((line, i) => (
+                  <span key={i} className="stim-line" dir="auto">
+                    <Rich text={line} />
+                  </span>
+                ))}
+              </p>
+            )}
             {q.stimulus.image && <img src={artUrl(q.stimulus.image)} alt="" />}
             {q.stimulus.table && (
               <table>
                 <thead>
                   <tr>
                     {q.stimulus.table[0].map((h) => (
-                      <th key={h}>{h}</th>
+                      <th key={h}><Rich text={h} /></th>
                     ))}
                   </tr>
                 </thead>
@@ -187,7 +204,7 @@ export function QuestionPanel(props: {
                   {q.stimulus.table.slice(1).map((row) => (
                     <tr key={row.join("|")}>
                       {row.map((c, i) => (
-                        <td key={i}>{c}</td>
+                        <td key={i}><Rich text={c} /></td>
                       ))}
                     </tr>
                   ))}
@@ -198,7 +215,9 @@ export function QuestionPanel(props: {
         )}
 
         <div className="q-text">
-          <p>{q.question_text}</p>
+          <p>
+            <Rich text={q.question_text} />
+          </p>
           <SpeakBtn text={audio} />
         </div>
         {TYPE_HINT[type] && <p className="q-hint">{TYPE_HINT[type]}</p>}
@@ -208,7 +227,7 @@ export function QuestionPanel(props: {
             {order.map((v, i) => (
               <li key={v} className="order-item">
                 <span className="order-num">{i + 1}</span>
-                <span className="order-label">{label(v)}</span>
+                <span className="order-label"><Rich text={label(v)} /></span>
                 <span className="order-btns">
                   <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Naikkan">
                     ▲
@@ -227,7 +246,7 @@ export function QuestionPanel(props: {
               return (
                 <button
                   key={o.value}
-                  className={`option ${on ? "selected" : ""}`}
+                  className={`option ${on ? "selected" : ""} ${hasArabic(o.label) && !/[A-Za-z]/.test(o.label) ? "opt-ar" : ""}`}
                   aria-pressed={on}
                   onClick={() => {
                     sound.play("select");
@@ -239,7 +258,7 @@ export function QuestionPanel(props: {
                   {o.image && <img src={artUrl(o.image)} alt="" />}
                   <span>
                     {isTF ? (o.value === "true" ? "✔ " : "✘ ") : ""}
-                    {o.label}
+                    <Rich text={o.label} />
                   </span>
                 </button>
               );

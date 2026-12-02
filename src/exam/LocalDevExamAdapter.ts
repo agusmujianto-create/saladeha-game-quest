@@ -1,5 +1,5 @@
 import devKeys from "../content/dev-keys/dev-keys.json";
-import { PACKAGES } from "../content/dev-packages";
+import { PACKAGES, PRIVATE_KEYS } from "../content/dev-packages";
 import { scoreExam, type KeyedQuestion } from "./scoring";
 import type { AnswerPayload, ExamAdapter, ExamResult, ExamSession, PublicQuestion } from "./types";
 
@@ -60,7 +60,7 @@ function shuffled<T>(items: T[], seedText: string): T[] {
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const KEYS = devKeys.keys as Record<string, { correct: string | string[] }>;
+const KEYS = { ...(devKeys.keys as Record<string, { correct: string | string[] }>), ...PRIVATE_KEYS };
 
 export class LocalDevExamAdapter implements ExamAdapter {
   private mem = new Map<string, Stored>();
