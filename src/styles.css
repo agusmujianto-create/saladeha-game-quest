@@ -1475,3 +1475,11 @@ html:has(.admin) #root {
     font-size: 9pt;
   }
 }
+
+.stimulus img {
+  display: block;
+  width: 132px;
+  max-width: 40%;
+  height: auto;
+  margin: 4px auto;
+}

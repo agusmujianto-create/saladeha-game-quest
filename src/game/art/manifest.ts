@@ -59,6 +59,10 @@ const entries: Record<string, string> = {
   "item-rice": items.riceSack(),
   "item-ball": items.ball(),
   "item-shirt": items.shirt(),
+  "item-book": items.book(),
+  "item-chair": items.chair(),
+  "item-window": items.windowPane(),
+  "item-board": items.board(),
   // Lembah Hikmah & bahaya
   "stone-floor": valley.stoneFloor(),
   cliff: valley.cliff(),
