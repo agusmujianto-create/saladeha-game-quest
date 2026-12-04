@@ -1,0 +1,203 @@
+{
+  "package_id": "lat-k6-bahasa-arab",
+  "title": "Latihan Bahasa Arab",
+  "grade": 6,
+  "subject": "bahasa-arab",
+  "subject_label": "Bahasa Arab",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k6-bahasa-arab-01",
+      "level": "mudah",
+      "competency": "Isim & fi'il",
+      "question_type": "single_choice",
+      "question_text": "Kata berikut yang termasuk fi'il adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "كِتَابٌ"
+        },
+        {
+          "value": "B",
+          "label": "قَلَمٌ"
+        },
+        {
+          "value": "C",
+          "label": "يَذْهَبُ"
+        },
+        {
+          "value": "D",
+          "label": "مَدْرَسَةٌ"
+        }
+      ],
+      "correct": "C",
+      "explain": "يَذْهَبُ (pergi) menunjukkan perbuatan, jadi fi'il."
+    },
+    {
+      "id": "lat-k6-bahasa-arab-02",
+      "level": "mudah",
+      "competency": "Jenis fi'il",
+      "question_type": "single_choice",
+      "question_text": "Kata كَتَبَ termasuk jenis ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Isim"
+        },
+        {
+          "value": "B",
+          "label": "Fi'il madhi"
+        },
+        {
+          "value": "C",
+          "label": "Fi'il mudhari'"
+        },
+        {
+          "value": "D",
+          "label": "Fi'il amr"
+        }
+      ],
+      "correct": "B",
+      "explain": "كَتَبَ = telah menulis: fi'il madhi."
+    },
+    {
+      "id": "lat-k6-bahasa-arab-03",
+      "level": "menengah",
+      "competency": "Jenis fi'il",
+      "question_type": "single_choice",
+      "question_text": "Fi'il amr dari فَتَحَ adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "يَفْتَحُ"
+        },
+        {
+          "value": "B",
+          "label": "اِفْتَحْ"
+        },
+        {
+          "value": "C",
+          "label": "فَاتِحٌ"
+        },
+        {
+          "value": "D",
+          "label": "مَفْتُوْحٌ"
+        }
+      ],
+      "correct": "B",
+      "explain": "Fi'il amr (perintah) dari فَتَحَ – يَفْتَحُ adalah اِفْتَحْ."
+    },
+    {
+      "id": "lat-k6-bahasa-arab-04",
+      "level": "menengah",
+      "competency": "Isim fa'il & maf'ul",
+      "question_type": "single_choice",
+      "question_text": "Bentuk isim fa'il dari كَتَبَ adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "مَكْتُوْبٌ"
+        },
+        {
+          "value": "B",
+          "label": "كَاتِبٌ"
+        },
+        {
+          "value": "C",
+          "label": "كِتَابَةٌ"
+        },
+        {
+          "value": "D",
+          "label": "يَكْتُبُ"
+        }
+      ],
+      "correct": "B",
+      "explain": "Isim fa'il wazan فَاعِلٌ: كَاتِبٌ (penulis)."
+    },
+    {
+      "id": "lat-k6-bahasa-arab-05",
+      "level": "hots",
+      "competency": "Fi'il ma'lum & majhul",
+      "question_type": "single_choice",
+      "question_text": "Jika kalimat di atas diubah menjadi fi'il majhul, bentuk yang benar adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "يُكْتَبُ الدَّرْسُ"
+        },
+        {
+          "value": "B",
+          "label": "كَتَبَ الطَّالِبُ الدَّرْسَ"
+        },
+        {
+          "value": "C",
+          "label": "اُكْتُبِ الدَّرْسَ"
+        },
+        {
+          "value": "D",
+          "label": "يَكْتُبُ الدَّرْسَ"
+        }
+      ],
+      "correct": "A",
+      "explain": "Mudhari' majhul: يُكْتَبُ, dan maf'ul bih menjadi na'ibul fa'il (الدَّرْسُ).",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "يَكْتُبُ الطَّالِبُ الدَّرْسَ"
+      }
+    },
+    {
+      "id": "lat-k6-bahasa-arab-06",
+      "level": "hots",
+      "competency": "Mashdar",
+      "question_type": "single_choice",
+      "question_text": "Urutan bentuk kata di atas adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Madhi – mudhari' – mashdar"
+        },
+        {
+          "value": "B",
+          "label": "Mudhari' – madhi – amr"
+        },
+        {
+          "value": "C",
+          "label": "Isim – fi'il – huruf"
+        },
+        {
+          "value": "D",
+          "label": "Amr – madhi – mashdar"
+        }
+      ],
+      "correct": "A",
+      "explain": "نَصَرَ (madhi) – يَنْصُرُ (mudhari') – نَصْرًا (mashdar).",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "نَصَرَ – يَنْصُرُ – نَصْرًا"
+      }
+    }
+  ]
+}

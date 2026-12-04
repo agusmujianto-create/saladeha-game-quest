@@ -1,0 +1,179 @@
+{
+  "package_id": "lat-k4-bahasa-indonesia",
+  "title": "Latihan Bahasa Indonesia",
+  "grade": 4,
+  "subject": "bahasa-indonesia",
+  "subject_label": "Bahasa Indonesia",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k4-bahasa-indonesia-01",
+      "level": "mudah",
+      "competency": "Tanda baca",
+      "question_type": "single_choice",
+      "question_text": "Kalimat seru diakhiri dengan tanda ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Titik (.)"
+        },
+        {
+          "value": "B",
+          "label": "Tanda seru (!)"
+        },
+        {
+          "value": "C",
+          "label": "Koma (,)"
+        }
+      ],
+      "correct": "B",
+      "explain": "Kalimat seru, misalnya Wah, indah sekali!, diakhiri tanda seru."
+    },
+    {
+      "id": "lat-k4-bahasa-indonesia-02",
+      "level": "mudah",
+      "competency": "Sinonim & antonim",
+      "question_type": "single_choice",
+      "question_text": "Lawan kata rajin adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Malas"
+        },
+        {
+          "value": "B",
+          "label": "Pintar"
+        },
+        {
+          "value": "C",
+          "label": "Cepat"
+        }
+      ],
+      "correct": "A",
+      "explain": "Rajin lawan katanya malas."
+    },
+    {
+      "id": "lat-k4-bahasa-indonesia-03",
+      "level": "menengah",
+      "competency": "Ide pokok",
+      "question_type": "single_choice",
+      "question_text": "Ide pokok paragraf biasanya terdapat pada ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Kalimat utama"
+        },
+        {
+          "value": "B",
+          "label": "Judul buku"
+        },
+        {
+          "value": "C",
+          "label": "Daftar isi"
+        }
+      ],
+      "correct": "A",
+      "explain": "Ide pokok dimuat dalam kalimat utama paragraf."
+    },
+    {
+      "id": "lat-k4-bahasa-indonesia-04",
+      "level": "menengah",
+      "competency": "Kalimat fakta",
+      "question_type": "single_choice",
+      "question_text": "Manakah yang merupakan kalimat fakta?",
+      "options": [
+        {
+          "value": "A",
+          "label": "Taman itu paling indah."
+        },
+        {
+          "value": "B",
+          "label": "Air mendidih pada suhu 100 derajat Celsius."
+        },
+        {
+          "value": "C",
+          "label": "Menurutku, kebun itu bagus."
+        }
+      ],
+      "correct": "B",
+      "explain": "Fakta dapat dibuktikan kebenarannya, bukan pendapat."
+    },
+    {
+      "id": "lat-k4-bahasa-indonesia-05",
+      "level": "hots",
+      "competency": "Ide pokok",
+      "question_type": "single_choice",
+      "question_text": "Ide pokok bacaan di atas adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Pohon bermanfaat bagi sekolah."
+        },
+        {
+          "value": "B",
+          "label": "Halaman sekolah sangat luas."
+        },
+        {
+          "value": "C",
+          "label": "Siswa suka bermain."
+        }
+      ],
+      "correct": "A",
+      "explain": "Kedua kalimat membahas manfaat pohon di sekolah.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "Siswa menanam pohon di halaman sekolah. Pohon membuat udara sekolah lebih sejuk."
+      }
+    },
+    {
+      "id": "lat-k4-bahasa-indonesia-06",
+      "level": "hots",
+      "competency": "Menyimpulkan",
+      "question_type": "single_choice",
+      "question_text": "Kesimpulan yang tepat dari bacaan di atas adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Sampah dipisahkan sesuai jenisnya."
+        },
+        {
+          "value": "B",
+          "label": "Semua sampah sama saja."
+        },
+        {
+          "value": "C",
+          "label": "Daun kering tidak boleh dibuang."
+        }
+      ],
+      "correct": "A",
+      "explain": "Plastik dan daun dimasukkan ke tempat berbeda: sampah dipilah.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "Botol plastik dimasukkan ke tempat sampah kuning. Daun kering dimasukkan ke tempat sampah hijau."
+      }
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "package_id": "lat-k3-bahasa-indonesia",
+  "title": "Latihan Bahasa Indonesia",
+  "grade": 3,
+  "subject": "bahasa-indonesia",
+  "subject_label": "Bahasa Indonesia",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k3-bahasa-indonesia-01",
+      "level": "mudah",
+      "competency": "Kata tanya",
+      "question_type": "single_choice",
+      "question_text": "Kata tanya untuk menanyakan waktu adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Siapa"
+        },
+        {
+          "value": "B",
+          "label": "Kapan"
+        },
+        {
+          "value": "C",
+          "label": "Mengapa"
+        },
+        {
+          "value": "D",
+          "label": "Di mana"
+        }
+      ],
+      "correct": "B",
+      "explain": "Kapan menanyakan waktu."
+    },
+    {
+      "id": "lat-k3-bahasa-indonesia-02",
+      "level": "mudah",
+      "competency": "Sinonim & antonim",
+      "question_type": "single_choice",
+      "question_text": "Lawan kata subur adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Gembur"
+        },
+        {
+          "value": "B",
+          "label": "Tandus"
+        },
+        {
+          "value": "C",
+          "label": "Hijau"
+        },
+        {
+          "value": "D",
+          "label": "Lebat"
+        }
+      ],
+      "correct": "B",
+      "explain": "Tanah subur lawannya tanah tandus."
+    },
+    {
+      "id": "lat-k3-bahasa-indonesia-03",
+      "level": "menengah",
+      "competency": "Kata penghubung",
+      "question_type": "single_choice",
+      "question_text": "Lengkapi kalimat di atas dengan kata penghubung yang tepat!",
+      "options": [
+        {
+          "value": "A",
+          "label": "Tetapi"
+        },
+        {
+          "value": "B",
+          "label": "Agar"
+        },
+        {
+          "value": "C",
+          "label": "Atau"
+        },
+        {
+          "value": "D",
+          "label": "Meskipun"
+        }
+      ],
+      "correct": "B",
+      "explain": "Agar menyatakan tujuan: disiram supaya tidak layu.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "Rina menyiram tanaman ... tanaman tidak layu."
+      }
+    },
+    {
+      "id": "lat-k3-bahasa-indonesia-04",
+      "level": "menengah",
+      "competency": "Kata dasar & imbuhan",
+      "question_type": "single_choice",
+      "question_text": "Kata dasar dari kata penanaman adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Tanam"
+        },
+        {
+          "value": "B",
+          "label": "Menanam"
+        },
+        {
+          "value": "C",
+          "label": "Tanaman"
+        },
+        {
+          "value": "D",
+          "label": "Penanam"
+        }
+      ],
+      "correct": "A",
+      "explain": "pe-an + tanam = penanaman. Kata dasarnya tanam."
+    },
+    {
+      "id": "lat-k3-bahasa-indonesia-05",
+      "level": "hots",
+      "competency": "Kata penghubung",
+      "question_type": "single_choice",
+      "question_text": "Kata walaupun pada kalimat di atas menunjukkan hubungan ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Penambahan"
+        },
+        {
+          "value": "B",
+          "label": "Pertentangan"
+        },
+        {
+          "value": "C",
+          "label": "Pilihan"
+        },
+        {
+          "value": "D",
+          "label": "Urutan"
+        }
+      ],
+      "correct": "B",
+      "explain": "Walaupun = pertentangan: hujan, tetapi tetap membersihkan.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "Walaupun hujan turun, siswa tetap membersihkan kebun."
+      }
+    },
+    {
+      "id": "lat-k3-bahasa-indonesia-06",
+      "level": "hots",
+      "competency": "Menyampaikan pendapat",
+      "question_type": "single_choice",
+      "question_text": "Manakah kalimat pendapat yang disertai alasan?",
+      "options": [
+        {
+          "value": "A",
+          "label": "Menurut saya, kompos membuat tanah lebih subur karena mengandung zat hara."
+        },
+        {
+          "value": "B",
+          "label": "Kompos itu pokoknya bagus."
+        },
+        {
+          "value": "C",
+          "label": "Saya tidak tahu tentang kompos."
+        },
+        {
+          "value": "D",
+          "label": "Kompos ada di mana-mana."
+        }
+      ],
+      "correct": "A",
+      "explain": "Pendapat yang baik memakai menurut saya dan disertai alasan."
+    }
+  ]
+}

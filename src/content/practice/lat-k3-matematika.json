@@ -1,0 +1,195 @@
+{
+  "package_id": "lat-k3-matematika",
+  "title": "Latihan Matematika",
+  "grade": 3,
+  "subject": "matematika",
+  "subject_label": "Matematika",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k3-matematika-01",
+      "level": "mudah",
+      "competency": "Operasi hitung bilangan",
+      "question_type": "single_choice",
+      "question_text": "Hasil dari 456 + 237 adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "683"
+        },
+        {
+          "value": "B",
+          "label": "693"
+        },
+        {
+          "value": "C",
+          "label": "703"
+        },
+        {
+          "value": "D",
+          "label": "783"
+        }
+      ],
+      "correct": "B",
+      "explain": "456 + 237 = 693."
+    },
+    {
+      "id": "lat-k3-matematika-02",
+      "level": "mudah",
+      "competency": "Operasi hitung bilangan",
+      "question_type": "single_choice",
+      "question_text": "Hasil dari 72 ÷ 8 adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "7"
+        },
+        {
+          "value": "B",
+          "label": "8"
+        },
+        {
+          "value": "C",
+          "label": "9"
+        },
+        {
+          "value": "D",
+          "label": "10"
+        }
+      ],
+      "correct": "C",
+      "explain": "8 × 9 = 72, jadi 72 ÷ 8 = 9."
+    },
+    {
+      "id": "lat-k3-matematika-03",
+      "level": "menengah",
+      "competency": "Soal cerita operasi hitung",
+      "question_type": "single_choice",
+      "question_text": "Setiap petak membutuhkan 150 gram kompos. Jika ada 5 petak, kompos yang dibutuhkan adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "600 gram"
+        },
+        {
+          "value": "B",
+          "label": "700 gram"
+        },
+        {
+          "value": "C",
+          "label": "750 gram"
+        },
+        {
+          "value": "D",
+          "label": "800 gram"
+        }
+      ],
+      "correct": "C",
+      "explain": "150 × 5 = 750 gram."
+    },
+    {
+      "id": "lat-k3-matematika-04",
+      "level": "menengah",
+      "competency": "Pecahan",
+      "question_type": "single_choice",
+      "question_text": "Sebuah wadah dibagi menjadi 12 bagian sama besar. Sebanyak 5 bagian berisi tanah. Pecahan bagian yang berisi tanah adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "5/12"
+        },
+        {
+          "value": "B",
+          "label": "12/5"
+        },
+        {
+          "value": "C",
+          "label": "7/12"
+        },
+        {
+          "value": "D",
+          "label": "5/7"
+        }
+      ],
+      "correct": "A",
+      "explain": "Bagian yang diambil (5) per seluruh bagian (12) = 5/12."
+    },
+    {
+      "id": "lat-k3-matematika-05",
+      "level": "hots",
+      "competency": "Soal cerita operasi hitung",
+      "question_type": "single_choice",
+      "question_text": "Siswa mengumpulkan 1.325 daun pada hari pertama dan 1.180 daun pada hari kedua. Sebanyak 905 daun dipakai untuk kompos. Sisa daun adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "1.500"
+        },
+        {
+          "value": "B",
+          "label": "1.600"
+        },
+        {
+          "value": "C",
+          "label": "1.700"
+        },
+        {
+          "value": "D",
+          "label": "1.800"
+        }
+      ],
+      "correct": "B",
+      "explain": "1.325 + 1.180 = 2.505, lalu 2.505 − 905 = 1.600."
+    },
+    {
+      "id": "lat-k3-matematika-06",
+      "level": "hots",
+      "competency": "Soal cerita operasi hitung",
+      "question_type": "single_choice",
+      "question_text": "Sebanyak 155 bibit dibagikan sama rata ke 6 kelompok. Setiap kelompok mendapat ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "25 bibit"
+        },
+        {
+          "value": "B",
+          "label": "25 bibit, sisa 5 bibit"
+        },
+        {
+          "value": "C",
+          "label": "26 bibit"
+        },
+        {
+          "value": "D",
+          "label": "24 bibit, sisa 11 bibit"
+        }
+      ],
+      "correct": "B",
+      "explain": "6 × 25 = 150, sisa 155 − 150 = 5."
+    }
+  ]
+}

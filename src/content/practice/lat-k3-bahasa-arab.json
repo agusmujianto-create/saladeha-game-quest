@@ -1,0 +1,203 @@
+{
+  "package_id": "lat-k3-bahasa-arab",
+  "title": "Latihan Bahasa Arab",
+  "grade": 3,
+  "subject": "bahasa-arab",
+  "subject_label": "Bahasa Arab",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k3-bahasa-arab-01",
+      "level": "mudah",
+      "competency": "Memahami arti kosakata kegiatan harian",
+      "question_type": "single_choice",
+      "question_text": "Arti أَنَامُ adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Saya makan"
+        },
+        {
+          "value": "B",
+          "label": "Saya tidur"
+        },
+        {
+          "value": "C",
+          "label": "Saya mandi"
+        },
+        {
+          "value": "D",
+          "label": "Saya menulis"
+        }
+      ],
+      "correct": "B",
+      "explain": "أَنَامُ = saya tidur."
+    },
+    {
+      "id": "lat-k3-bahasa-arab-02",
+      "level": "mudah",
+      "competency": "Mengungkapkan kegiatan harian dalam bahasa Arab",
+      "question_type": "single_choice",
+      "question_text": "Bahasa Arab dari “Saya minum air” adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "أَشْرَبُ الْمَاءَ"
+        },
+        {
+          "value": "B",
+          "label": "أَقْرَأُ الْكِتَابَ"
+        },
+        {
+          "value": "C",
+          "label": "أَلْعَبُ بِالْكُرَةِ"
+        },
+        {
+          "value": "D",
+          "label": "أَنَامُ"
+        }
+      ],
+      "correct": "A",
+      "explain": "أَشْرَبُ = saya minum, الْمَاءَ = air."
+    },
+    {
+      "id": "lat-k3-bahasa-arab-03",
+      "level": "menengah",
+      "competency": "Isim istifham (kata tanya)",
+      "question_type": "single_choice",
+      "question_text": "Kata tanya untuk “.......... تَقْرَأُ الْكِتَابَ؟” (Di mana kamu membaca buku?) adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "هَلْ"
+        },
+        {
+          "value": "B",
+          "label": "أَيْنَ"
+        },
+        {
+          "value": "C",
+          "label": "مَاذَا"
+        },
+        {
+          "value": "D",
+          "label": "مَتَى"
+        }
+      ],
+      "correct": "B",
+      "explain": "أَيْنَ = di mana."
+    },
+    {
+      "id": "lat-k3-bahasa-arab-04",
+      "level": "menengah",
+      "competency": "Memahami arti kosakata kegiatan harian",
+      "question_type": "single_choice",
+      "question_text": "Arti بَعْدَ ذَلِكَ adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Sebelum itu"
+        },
+        {
+          "value": "B",
+          "label": "Setelah itu"
+        },
+        {
+          "value": "C",
+          "label": "Di mana"
+        },
+        {
+          "value": "D",
+          "label": "Setiap hari"
+        }
+      ],
+      "correct": "B",
+      "explain": "بَعْدَ = setelah, ذَلِكَ = itu."
+    },
+    {
+      "id": "lat-k3-bahasa-arab-05",
+      "level": "hots",
+      "competency": "Memahami bacaan pendek",
+      "question_type": "single_choice",
+      "question_text": "Apa yang dilakukan sebelum sarapan?",
+      "options": [
+        {
+          "value": "A",
+          "label": "Mandi"
+        },
+        {
+          "value": "B",
+          "label": "Tidur"
+        },
+        {
+          "value": "C",
+          "label": "Pergi ke sekolah"
+        },
+        {
+          "value": "D",
+          "label": "Bermain"
+        }
+      ],
+      "correct": "A",
+      "explain": "Urutannya: bangun → mandi (أَغْتَسِلُ) → sarapan.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "أَسْتَيْقِظُ، ثُمَّ أَغْتَسِلُ، ثُمَّ أَتَنَاوَلُ الْفَطُورَ."
+      }
+    },
+    {
+      "id": "lat-k3-bahasa-arab-06",
+      "level": "hots",
+      "competency": "Memahami bacaan pendek",
+      "question_type": "single_choice",
+      "question_text": "Kegiatan terakhir pada bacaan adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Tidur"
+        },
+        {
+          "value": "B",
+          "label": "Salat Maghrib"
+        },
+        {
+          "value": "C",
+          "label": "Membaca Al-Qur'an"
+        },
+        {
+          "value": "D",
+          "label": "Makan malam"
+        }
+      ],
+      "correct": "A",
+      "explain": "Kalimat terakhir ثُمَّ أَنَامُ = kemudian saya tidur.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "أُصَلِّي الْمَغْرِبَ، ثُمَّ أَقْرَأُ الْقُرْآنَ، ثُمَّ أَنَامُ."
+      }
+    }
+  ]
+}

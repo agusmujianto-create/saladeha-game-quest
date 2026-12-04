@@ -1,0 +1,195 @@
+{
+  "package_id": "lat-k3-akidah-akhlak",
+  "title": "Latihan Akidah Akhlak",
+  "grade": 3,
+  "subject": "akidah-akhlak",
+  "subject_label": "Akidah Akhlak",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k3-akidah-akhlak-01",
+      "level": "mudah",
+      "competency": "Iman dan syukur kepada Allah",
+      "question_type": "single_choice",
+      "question_text": "Tanaman yang tumbuh subur adalah nikmat dari ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Allah"
+        },
+        {
+          "value": "B",
+          "label": "Teman"
+        },
+        {
+          "value": "C",
+          "label": "Tetangga"
+        },
+        {
+          "value": "D",
+          "label": "Pedagang"
+        }
+      ],
+      "correct": "A",
+      "explain": "Semua nikmat berasal dari Allah, maka kita bersyukur."
+    },
+    {
+      "id": "lat-k3-akidah-akhlak-02",
+      "level": "mudah",
+      "competency": "Menjaga kebersihan & lingkungan",
+      "question_type": "single_choice",
+      "question_text": "Membuang sampah pada tempatnya termasuk perilaku ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Tercela"
+        },
+        {
+          "value": "B",
+          "label": "Terpuji"
+        },
+        {
+          "value": "C",
+          "label": "Sombong"
+        },
+        {
+          "value": "D",
+          "label": "Malas"
+        }
+      ],
+      "correct": "B",
+      "explain": "Menjaga kebersihan adalah akhlak terpuji."
+    },
+    {
+      "id": "lat-k3-akidah-akhlak-03",
+      "level": "menengah",
+      "competency": "Akhlak kepada sesama",
+      "question_type": "single_choice",
+      "question_text": "Saat teman kesulitan membawa pot tanaman, sikap kita sebaiknya ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Menertawakannya"
+        },
+        {
+          "value": "B",
+          "label": "Membantunya"
+        },
+        {
+          "value": "C",
+          "label": "Membiarkannya"
+        },
+        {
+          "value": "D",
+          "label": "Menyuruh orang lain saja"
+        }
+      ],
+      "correct": "B",
+      "explain": "Tolong-menolong dalam kebaikan diperintahkan Allah."
+    },
+    {
+      "id": "lat-k3-akidah-akhlak-04",
+      "level": "menengah",
+      "competency": "Akhlak terhadap lingkungan",
+      "question_type": "single_choice",
+      "question_text": "Menggunakan air secukupnya saat berwudu menunjukkan sikap ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Boros"
+        },
+        {
+          "value": "B",
+          "label": "Hemat"
+        },
+        {
+          "value": "C",
+          "label": "Riya"
+        },
+        {
+          "value": "D",
+          "label": "Sombong"
+        }
+      ],
+      "correct": "B",
+      "explain": "Tidak berlebihan memakai air adalah sikap hemat."
+    },
+    {
+      "id": "lat-k3-akidah-akhlak-05",
+      "level": "hots",
+      "competency": "Akhlak kepada sesama",
+      "question_type": "single_choice",
+      "question_text": "Dina menemukan uang di halaman sekolah. Sikap yang menunjukkan amanah adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Menyimpannya untuk jajan"
+        },
+        {
+          "value": "B",
+          "label": "Menyerahkannya kepada guru"
+        },
+        {
+          "value": "C",
+          "label": "Membagikannya ke teman"
+        },
+        {
+          "value": "D",
+          "label": "Membiarkannya saja"
+        }
+      ],
+      "correct": "B",
+      "explain": "Barang temuan diserahkan agar sampai ke pemiliknya: itulah amanah."
+    },
+    {
+      "id": "lat-k3-akidah-akhlak-06",
+      "level": "hots",
+      "competency": "Akhlak kepada sesama",
+      "question_type": "single_choice",
+      "question_text": "Kelompokmu berbeda pendapat tentang tempat menanam bibit. Sikap terbaik adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Memaksakan pendapat sendiri"
+        },
+        {
+          "value": "B",
+          "label": "Bermusyawarah"
+        },
+        {
+          "value": "C",
+          "label": "Pergi dari kelompok"
+        },
+        {
+          "value": "D",
+          "label": "Bertengkar"
+        }
+      ],
+      "correct": "B",
+      "explain": "Perbedaan pendapat diselesaikan dengan musyawarah."
+    }
+  ]
+}

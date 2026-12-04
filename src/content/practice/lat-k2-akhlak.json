@@ -1,0 +1,171 @@
+{
+  "package_id": "lat-k2-akhlak",
+  "title": "Latihan Akhlak",
+  "grade": 2,
+  "subject": "akhlak",
+  "subject_label": "Akhlak",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k2-akhlak-01",
+      "level": "mudah",
+      "competency": "Akhlak terpuji",
+      "question_type": "single_choice",
+      "question_text": "Ketika masuk ke rumah, kita sebaiknya mengucapkan ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Salam"
+        },
+        {
+          "value": "B",
+          "label": "Sambil berteriak"
+        },
+        {
+          "value": "C",
+          "label": "Tidak berkata apa-apa"
+        }
+      ],
+      "correct": "A",
+      "explain": "Masuk rumah diawali dengan salam: Assalamu'alaikum."
+    },
+    {
+      "id": "lat-k2-akhlak-02",
+      "level": "mudah",
+      "competency": "Akhlak terpuji",
+      "question_type": "single_choice",
+      "question_text": "Anak yang suka menolong teman memiliki akhlak ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Tercela"
+        },
+        {
+          "value": "B",
+          "label": "Terpuji"
+        },
+        {
+          "value": "C",
+          "label": "Sombong"
+        }
+      ],
+      "correct": "B",
+      "explain": "Menolong teman adalah akhlak terpuji yang disukai Allah."
+    },
+    {
+      "id": "lat-k2-akhlak-03",
+      "level": "menengah",
+      "competency": "Adab bepergian & doa naik kendaraan",
+      "question_type": "single_choice",
+      "question_text": "Sebelum naik kendaraan, kita membaca ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Doa naik kendaraan"
+        },
+        {
+          "value": "B",
+          "label": "Doa sebelum makan"
+        },
+        {
+          "value": "C",
+          "label": "Doa sebelum tidur"
+        }
+      ],
+      "correct": "A",
+      "explain": "Doa naik kendaraan dibaca agar diberi keselamatan selama perjalanan."
+    },
+    {
+      "id": "lat-k2-akhlak-04",
+      "level": "menengah",
+      "competency": "Akhlak kepada keluarga",
+      "question_type": "single_choice",
+      "question_text": "Saat adik ingin meminjam mainan, sikap kita sebaiknya ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Meminjamkannya dengan baik"
+        },
+        {
+          "value": "B",
+          "label": "Merebut mainannya"
+        },
+        {
+          "value": "C",
+          "label": "Memarahi adik"
+        }
+      ],
+      "correct": "A",
+      "explain": "Saudara harus saling menyayangi dan berbagi."
+    },
+    {
+      "id": "lat-k2-akhlak-05",
+      "level": "hots",
+      "competency": "Menjaga kebersihan & lingkungan",
+      "question_type": "single_choice",
+      "question_text": "Rudi melihat sampah di kolong mejanya, padahal bukan miliknya. Sikap terbaik Rudi adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Membiarkannya"
+        },
+        {
+          "value": "B",
+          "label": "Memungut dan membuangnya ke tempat sampah"
+        },
+        {
+          "value": "C",
+          "label": "Mendorongnya ke meja teman"
+        }
+      ],
+      "correct": "B",
+      "explain": "Menjaga kebersihan adalah tanggung jawab bersama, walaupun sampah itu bukan milik kita."
+    },
+    {
+      "id": "lat-k2-akhlak-06",
+      "level": "hots",
+      "competency": "Akhlak kepada keluarga",
+      "question_type": "single_choice",
+      "question_text": "Mengapa kita harus berbakti kepada orang tua?",
+      "options": [
+        {
+          "value": "A",
+          "label": "Karena orang tua merawat dan menyayangi kita"
+        },
+        {
+          "value": "B",
+          "label": "Agar diberi uang jajan saja"
+        },
+        {
+          "value": "C",
+          "label": "Karena takut dimarahi"
+        }
+      ],
+      "correct": "A",
+      "explain": "Orang tua telah merawat kita dengan kasih sayang; berbakti adalah bentuk terima kasih dan perintah Allah."
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "package_id": "lat-k4-matematika",
+  "title": "Latihan Matematika",
+  "grade": 4,
+  "subject": "matematika",
+  "subject_label": "Matematika",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k4-matematika-01",
+      "level": "mudah",
+      "competency": "Operasi hitung bilangan",
+      "question_type": "single_choice",
+      "question_text": "Hasil dari 3.250 + 1.475 adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "4.625"
+        },
+        {
+          "value": "B",
+          "label": "4.725"
+        },
+        {
+          "value": "C",
+          "label": "4.825"
+        }
+      ],
+      "correct": "B",
+      "explain": "3.250 + 1.475 = 4.725."
+    },
+    {
+      "id": "lat-k4-matematika-02",
+      "level": "mudah",
+      "competency": "Pecahan",
+      "question_type": "single_choice",
+      "question_text": "Pada pecahan 2/9, angka 2 disebut ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Pembilang"
+        },
+        {
+          "value": "B",
+          "label": "Penyebut"
+        },
+        {
+          "value": "C",
+          "label": "Hasil bagi"
+        }
+      ],
+      "correct": "A",
+      "explain": "Angka di atas garis pecahan disebut pembilang."
+    },
+    {
+      "id": "lat-k4-matematika-03",
+      "level": "menengah",
+      "competency": "Operasi hitung bilangan",
+      "question_type": "single_choice",
+      "question_text": "Hasil dari 36 × 25 adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "800"
+        },
+        {
+          "value": "B",
+          "label": "900"
+        },
+        {
+          "value": "C",
+          "label": "1.000"
+        }
+      ],
+      "correct": "B",
+      "explain": "36 × 25 = 900."
+    },
+    {
+      "id": "lat-k4-matematika-04",
+      "level": "menengah",
+      "competency": "Operasi hitung bilangan",
+      "question_type": "single_choice",
+      "question_text": "Hasil dari (1.800 − 600) ÷ 12 adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "90"
+        },
+        {
+          "value": "B",
+          "label": "100"
+        },
+        {
+          "value": "C",
+          "label": "110"
+        }
+      ],
+      "correct": "B",
+      "explain": "Kerjakan kurung dulu: 1.200 ÷ 12 = 100."
+    },
+    {
+      "id": "lat-k4-matematika-05",
+      "level": "hots",
+      "competency": "Pecahan",
+      "question_type": "single_choice",
+      "question_text": "Sebuah kebun memiliki 1.200 tanaman. Sebanyak 1/4 bagian adalah tanaman tomat. Jumlah tanaman tomat adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "200"
+        },
+        {
+          "value": "B",
+          "label": "300"
+        },
+        {
+          "value": "C",
+          "label": "400"
+        }
+      ],
+      "correct": "B",
+      "explain": "1/4 × 1.200 = 300."
+    },
+    {
+      "id": "lat-k4-matematika-06",
+      "level": "hots",
+      "competency": "Pecahan",
+      "question_type": "single_choice",
+      "question_text": "Sekolah mengumpulkan 3.600 kg sampah. Sebanyak 1/3 bagian plastik dan 1/4 bagian kertas. Sisanya sampah organik. Berat sampah organik adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "1.200 kg"
+        },
+        {
+          "value": "B",
+          "label": "1.500 kg"
+        },
+        {
+          "value": "C",
+          "label": "1.800 kg"
+        }
+      ],
+      "correct": "B",
+      "explain": "Plastik 1.200 kg, kertas 900 kg. 3.600 − 1.200 − 900 = 1.500 kg."
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "package_id": "lat-k4-bahasa-arab",
+  "title": "Latihan Bahasa Arab",
+  "grade": 4,
+  "subject": "bahasa-arab",
+  "subject_label": "Bahasa Arab",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k4-bahasa-arab-01",
+      "level": "mudah",
+      "competency": "Mengungkapkan kata kerja dalam bahasa Arab",
+      "question_type": "single_choice",
+      "question_text": "Bahasa Arab dari “Saya membaca” adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "أَقْرَأُ"
+        },
+        {
+          "value": "B",
+          "label": "أَكْتُبُ"
+        },
+        {
+          "value": "C",
+          "label": "أَجْلِسُ"
+        },
+        {
+          "value": "D",
+          "label": "أَفْتَحُ"
+        }
+      ],
+      "correct": "A",
+      "explain": "أَقْرَأُ = saya membaca."
+    },
+    {
+      "id": "lat-k4-bahasa-arab-02",
+      "level": "mudah",
+      "competency": "Isim istifham (kata tanya)",
+      "question_type": "single_choice",
+      "question_text": "Kata tanya مَنْ artinya ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Siapa"
+        },
+        {
+          "value": "B",
+          "label": "Apa"
+        },
+        {
+          "value": "C",
+          "label": "Di mana"
+        },
+        {
+          "value": "D",
+          "label": "Kapan"
+        }
+      ],
+      "correct": "A",
+      "explain": "مَنْ = siapa."
+    },
+    {
+      "id": "lat-k4-bahasa-arab-03",
+      "level": "menengah",
+      "competency": "Dhamir (kata ganti)",
+      "question_type": "single_choice",
+      "question_text": "Dhamir yang tepat untuk menggantikan أَحْمَدُ adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "هُوَ"
+        },
+        {
+          "value": "B",
+          "label": "هِيَ"
+        },
+        {
+          "value": "C",
+          "label": "أَنْتِ"
+        },
+        {
+          "value": "D",
+          "label": "نَحْنُ"
+        }
+      ],
+      "correct": "A",
+      "explain": "Ahmad laki-laki, kata gantinya هُوَ (dia laki-laki)."
+    },
+    {
+      "id": "lat-k4-bahasa-arab-04",
+      "level": "menengah",
+      "competency": "Menyatakan jam (as-sa'ah)",
+      "question_type": "single_choice",
+      "question_text": "Pukul 09.00 dalam bahasa Arab adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "السَّاعَةُ الثَّامِنَةُ"
+        },
+        {
+          "value": "B",
+          "label": "السَّاعَةُ التَّاسِعَةُ"
+        },
+        {
+          "value": "C",
+          "label": "السَّاعَةُ الْعَاشِرَةُ"
+        },
+        {
+          "value": "D",
+          "label": "السَّاعَةُ السَّابِعَةُ"
+        }
+      ],
+      "correct": "B",
+      "explain": "Pukul sembilan = السَّاعَةُ التَّاسِعَةُ."
+    },
+    {
+      "id": "lat-k4-bahasa-arab-05",
+      "level": "hots",
+      "competency": "Jumlah ismiyah",
+      "question_type": "single_choice",
+      "question_text": "Manakah yang merupakan jumlah ismiyah yang benar?",
+      "options": [
+        {
+          "value": "A",
+          "label": "الْبَيْتُ كَبِيْرٌ"
+        },
+        {
+          "value": "B",
+          "label": "يَذْهَبُ الْوَلَدُ"
+        },
+        {
+          "value": "C",
+          "label": "اُكْتُبِ الدَّرْسَ"
+        },
+        {
+          "value": "D",
+          "label": "فِي الْبَيْتِ الْوَلَدُ كَبِيْرٌ"
+        }
+      ],
+      "correct": "A",
+      "explain": "Jumlah ismiyah diawali isim (mubtada') lalu khabar: الْبَيْتُ كَبِيْرٌ."
+    },
+    {
+      "id": "lat-k4-bahasa-arab-06",
+      "level": "hots",
+      "competency": "Dhamir (kata ganti)",
+      "question_type": "single_choice",
+      "question_text": "Dhamir هِيَ pada kalimat di atas merujuk kepada ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "الْمَكْتَبَةِ"
+        },
+        {
+          "value": "B",
+          "label": "فَاطِمَةُ"
+        },
+        {
+          "value": "C",
+          "label": "الْقِصَّةَ"
+        },
+        {
+          "value": "D",
+          "label": "الْمُعَلِّمُ"
+        }
+      ],
+      "correct": "B",
+      "explain": "هِيَ (dia perempuan) yang sedang membaca adalah Fatimah.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "فَاطِمَةُ فِي الْمَكْتَبَةِ وَهِيَ تَقْرَأُ الْقِصَّةَ."
+      }
+    }
+  ]
+}

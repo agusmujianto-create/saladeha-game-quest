@@ -11,6 +11,9 @@ export const progressKey = (pkg: string, level: Level) => `${pkg}:${level}`;
 // ---------- daftar ujian ----------
 
 export function ExamSelect(props: {
+  heading?: string;
+  subheading?: string;
+  onBack?: () => void;
   packages: PackageDef[];
   grade: number;
   onGrade: (g: number) => void;
@@ -18,12 +21,13 @@ export function ExamSelect(props: {
   results: Record<string, ExamResult>;
   onOpen: (pkg: PackageDef) => void;
 }) {
-  const { packages, grade, onGrade, progress, results, onOpen } = props;
+  const { heading, subheading, onBack, packages, grade, onGrade, progress, results, onOpen } = props;
   const list = packages.filter((p) => p.grade === grade);
   return (
     <div className="screen map-screen">
       <div className="map">
-        <h2 className="map-title">Pilih Ujian</h2>
+        <h2 className="map-title">{heading ?? "Pilih Ujian"}</h2>
+        {subheading && <p className="map-sub">{subheading}</p>}
         <div className="grade-tabs" role="tablist">
           {[1, 2, 3, 4, 5, 6].map((g) => {
             const has = packages.some((p) => p.grade === g);
@@ -66,7 +70,12 @@ export function ExamSelect(props: {
             );
           })}
         </div>
-        {!list.length && <p className="map-hint">Soal untuk kelas ini belum tersedia di prototype.</p>}
+        {!list.length && <p className="map-hint">Soal untuk kelas ini belum tersedia.</p>}
+        {onBack && (
+          <button className="btn-ghost map-home" onClick={onBack}>
+            ← Kembali
+          </button>
+        )}
       </div>
       <MuteButton />
     </div>

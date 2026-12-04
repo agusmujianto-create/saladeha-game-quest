@@ -14,6 +14,8 @@ import { DialogBox, Hud, MuteButton, QuestComplete, QuestionPanel, ResultPanel, 
 import { ExamSelect, LevelMap, progressKey } from "./components/WorldMap";
 import { StudentHomeScreen, StudentLogin } from "./components/JoinScreen";
 import { sound } from "./audio/sound";
+import { PRACTICE_PACKAGES, practice, type Feedback } from "./exam/PracticeAdapter";
+import { FeedbackPanel } from "./components/Overlays";
 
 /**
  * Mode "supabase": ujian nyata lewat RPC salamdeha.org (soal & nilai di server).
@@ -27,9 +29,10 @@ const remote: SupabaseExamAdapter | null =
     : null;
 
 const PROGRESS_KEY = "sq-dev-progress";
+const PRACTICE_PROGRESS_KEY = "sq-latihan-progress";
 
 type Look = "boy" | "girl";
-type Screen = "title" | "join" | "home" | "character" | "exams" | "levels" | "intro" | "play" | "submitting" | "result";
+type Screen = "title" | "join" | "home" | "practice" | "character" | "exams" | "levels" | "intro" | "play" | "submitting" | "result";
 type Progress = Record<string, QuestState>;
 
 interface Saved {
@@ -65,6 +68,9 @@ interface Active {
   pkg: PackageDef;
   session: ExamSession;
   queue: AnswerQueue;
+  adapter: ExamAdapter;
+  /** Mode latihan (lapis luar, tanpa login): umpan balik langsung, nilai hanya di perangkat. */
+  practice: boolean;
 }
 
 export default function App() {
@@ -98,9 +104,20 @@ export default function App() {
     }
   }, [look, grade, progress, screen]);
 
+  // Progres latihan selalu disimpan di perangkat (semua mode).
+  useEffect(() => {
+    const lat = Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith("lat-")));
+    if (!Object.keys(lat).length) return;
+    try {
+      localStorage.setItem(PRACTICE_PROGRESS_KEY, JSON.stringify(lat));
+    } catch {
+      /* abaikan */
+    }
+  }, [progress]);
+
   // Mode supabase: progres permainan disimpan ke server (bisa lanjut di perangkat lain).
   useEffect(() => {
-    if (!remote || !active || active.session.status !== "in_progress") return;
+    if (!remote || !active || active.practice || active.session.status !== "in_progress") return;
     const prefix = `${active.pkg.package_id}:`;
     const mine = Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(prefix)));
     if (!Object.keys(mine).length) return;
@@ -108,8 +125,8 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [progress, active]);
 
-  const queueFor = (s: ExamSession) => {
-    const q = new AnswerQueue(adapter!, s.session_id);
+  const queueFor = (s: ExamSession, ad: ExamAdapter = adapter!) => {
+    const q = new AnswerQueue(ad, s.session_id);
     for (const id of Object.keys(s.saved_answers)) {
       q.confirmed.add(id);
       q.locked.add(id);
@@ -120,7 +137,7 @@ export default function App() {
   const afterJoin = (j: JoinedExam, fresh: boolean) => {
     setStudentName(j.student.name);
     setProgress(j.progress);
-    setActive({ pkg: j.pkg, session: j.session, queue: queueFor(j.session) });
+    setActive({ pkg: j.pkg, session: j.session, queue: queueFor(j.session, remote!), adapter: remote!, practice: false });
     if (j.session.status === "graded" && j.result) {
       setResults({ [j.pkg.package_id]: j.result });
       setScreen("result");
@@ -155,7 +172,7 @@ export default function App() {
     setBusy(true);
     try {
       const s = await withRetry(() => adapter.start(pkg.package_id));
-      setActive({ pkg, session: s, queue: queueFor(s) });
+      setActive({ pkg, session: s, queue: queueFor(s, adapter), adapter, practice: false });
       if (s.status === "graded") {
         const r = await withRetry(() => adapter.finalize(s.session_id));
         setResults((x) => ({ ...x, [pkg.package_id]: r }));
@@ -169,11 +186,36 @@ export default function App() {
     }
   };
 
+  const openPractice = async (pkg: PackageDef) => {
+    sound.play("submit");
+    // Latihan yang sudah selesai dimulai ulang dari awal.
+    if (practice.isGraded(pkg.package_id)) {
+      practice.reset(pkg.package_id);
+      setProgress((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith(`${pkg.package_id}:`))));
+    }
+    const s = await practice.start(pkg.package_id);
+    setActive({ pkg, session: s, queue: queueFor(s, practice), adapter: practice, practice: true });
+    setScreen("levels");
+  };
+
+  const enterPractice = () => {
+    sound.unlock();
+    sound.play("select");
+    try {
+      const raw = localStorage.getItem(PRACTICE_PROGRESS_KEY);
+      if (raw) setProgress((p) => ({ ...JSON.parse(raw), ...p }));
+    } catch {
+      /* abaikan */
+    }
+    setScreen("practice");
+  };
+
   const submitExam = async () => {
-    if (!active || !adapter) return;
+    if (!active) return;
+    const adapter = active.adapter;
     setScreen("submitting");
     await active.queue.drain();
-    if (remote) {
+    if (remote && !active.practice) {
       const mine = Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${active.pkg.package_id}:`)));
       await remote.saveProgress(mine).catch(() => undefined);
     }
@@ -207,6 +249,9 @@ export default function App() {
           )}
           <button className={canResume ? "btn-ghost" : "btn-primary"} disabled={busy || (!remote && !dev)} onClick={() => begin(false)}>
             {remote ? (remote.isStudentLoggedIn() ? "Lanjutkan" : "Masuk") : "Mulai Baru"}
+          </button>
+          <button className="btn-ghost btn-practice" onClick={enterPractice}>
+            🎮 Latihan Soal (tanpa login)
           </button>
           {error && <p className="err">{error}</p>}
           <p className="dev-tag">{remote ? "Terhubung ke server Salamdeha" : REMOTE_MODE ? "Konfigurasi server belum diisi" : "Prototype · mode dev (tanpa server)"}</p>
@@ -267,6 +312,22 @@ export default function App() {
     );
   }
 
+  if (screen === "practice") {
+    return (
+      <ExamSelect
+        heading="Latihan Soal"
+        subheading="Soal latihan dari kisi-kisi UAS. Langsung tahu benar atau salah, nilai tidak dikirim ke sekolah."
+        packages={PRACTICE_PACKAGES}
+        grade={grade}
+        onGrade={setGrade}
+        progress={progress}
+        results={{}}
+        onOpen={openPractice}
+        onBack={() => setScreen("title")}
+      />
+    );
+  }
+
   if (screen === "exams") {
     return (
       <>
@@ -312,7 +373,7 @@ export default function App() {
           setScreen(progress[progressKey(pkg.package_id, lv)] ? "play" : "intro");
         }}
         onSubmit={submitExam}
-        onBack={remote ? undefined : () => setScreen("exams")}
+        onBack={active.practice ? () => setScreen("practice") : remote ? undefined : () => setScreen("exams")}
       />
     );
   }
@@ -373,6 +434,7 @@ export default function App() {
         session={active.session}
         queue={active.queue}
         initial={progress[key]}
+        checker={active.practice ? (qid, value) => practice.check(pkg.package_id, qid, { selected: value }) : undefined}
         onProgress={(s) => onProgress(key, s)}
         onExit={() => setScreen("levels")}
       />
@@ -401,9 +463,12 @@ export default function App() {
           xp={xp}
           title={`${pkg.title} Kelas ${pkg.grade}`}
           studentName={studentName}
-          backLabel={remote ? "Selesai" : "Kembali ke Daftar Ujian"}
+          backLabel={active.practice ? "Kembali ke Daftar Latihan" : remote ? "Selesai" : "Kembali ke Daftar Ujian"}
           onBack={() => {
-            if (remote) {
+            if (active.practice) {
+              setActive(null);
+              setScreen("practice");
+            } else if (remote) {
               remote.forget();
               setActive(null);
               setScreen("home");
@@ -417,7 +482,11 @@ export default function App() {
   return null;
 }
 
-type Overlay = { kind: "dialog"; lines: DialogLine[]; then: () => void } | { kind: "question"; q: PublicQuestion; then: () => void } | null;
+type Overlay =
+  | { kind: "dialog"; lines: DialogLine[]; then: () => void }
+  | { kind: "question"; q: PublicQuestion; then: () => void }
+  | { kind: "feedback"; q: PublicQuestion; fb: Feedback; then: () => void }
+  | null;
 
 function Play(props: {
   pkg: PackageDef;
@@ -427,10 +496,12 @@ function Play(props: {
   session: ExamSession;
   queue: AnswerQueue;
   initial?: QuestState;
+  /** Mode latihan: periksa jawaban langsung untuk umpan balik. */
+  checker?: (questionId: string, value: string | string[]) => Feedback;
   onProgress: (s: QuestState) => void;
   onExit: () => void;
 }) {
-  const { pkg, level, quest, look, session, queue, initial, onProgress, onExit } = props;
+  const { pkg, level, quest, look, session, queue, initial, checker, onProgress, onExit } = props;
   const profile = gradeProfile(pkg.grade);
   const ctx = useMemo<GameContext>(() => {
     const stick: VirtualStick = { x: 0, y: 0 };
@@ -584,10 +655,15 @@ function Play(props: {
           onSubmit={(value) => {
             sound.play("submit");
             queue.enqueue(overlay.q.id, { selected: value });
-            overlay.then();
+            if (checker) {
+              const fb = checker(overlay.q.id, value);
+              sound.play(fb.correct ? "pickup" : "error");
+              setOverlay({ kind: "feedback", q: overlay.q, fb, then: overlay.then });
+            } else overlay.then();
           }}
         />
       )}
+      {overlay?.kind === "feedback" && <FeedbackPanel fb={overlay.fb} onNext={overlay.then} />}
       {done && (
         <QuestComplete
           level={level}

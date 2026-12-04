@@ -1,0 +1,171 @@
+{
+  "package_id": "lat-k4-ipas",
+  "title": "Latihan IPAS",
+  "grade": 4,
+  "subject": "ipas",
+  "subject_label": "IPAS",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k4-ipas-01",
+      "level": "mudah",
+      "competency": "Zat gizi dan sumber makanan",
+      "question_type": "single_choice",
+      "question_text": "Roti merupakan sumber ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Karbohidrat"
+        },
+        {
+          "value": "B",
+          "label": "Protein"
+        },
+        {
+          "value": "C",
+          "label": "Vitamin C"
+        }
+      ],
+      "correct": "A",
+      "explain": "Roti dari tepung gandum, sumber karbohidrat."
+    },
+    {
+      "id": "lat-k4-ipas-02",
+      "level": "mudah",
+      "competency": "Zat gizi dan sumber makanan",
+      "question_type": "single_choice",
+      "question_text": "Contoh makanan sumber lemak adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Mentega"
+        },
+        {
+          "value": "B",
+          "label": "Wortel"
+        },
+        {
+          "value": "C",
+          "label": "Jeruk"
+        }
+      ],
+      "correct": "A",
+      "explain": "Mentega mengandung banyak lemak, sumber cadangan energi."
+    },
+    {
+      "id": "lat-k4-ipas-03",
+      "level": "menengah",
+      "competency": "Zat gizi dan sumber makanan",
+      "question_type": "single_choice",
+      "question_text": "Buah pepaya banyak mengandung ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Vitamin"
+        },
+        {
+          "value": "B",
+          "label": "Lemak"
+        },
+        {
+          "value": "C",
+          "label": "Garam"
+        }
+      ],
+      "correct": "A",
+      "explain": "Pepaya kaya vitamin A dan C."
+    },
+    {
+      "id": "lat-k4-ipas-04",
+      "level": "menengah",
+      "competency": "Zat gizi dan sumber makanan",
+      "question_type": "single_choice",
+      "question_text": "Contoh protein nabati adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Daging"
+        },
+        {
+          "value": "B",
+          "label": "Kacang tanah"
+        },
+        {
+          "value": "C",
+          "label": "Telur"
+        }
+      ],
+      "correct": "B",
+      "explain": "Protein nabati berasal dari tumbuhan, seperti kacang-kacangan."
+    },
+    {
+      "id": "lat-k4-ipas-05",
+      "level": "hots",
+      "competency": "Zat gizi dan sumber makanan",
+      "question_type": "single_choice",
+      "question_text": "Mengapa kita perlu minum air yang cukup setiap hari?",
+      "options": [
+        {
+          "value": "A",
+          "label": "Agar tidak dehidrasi"
+        },
+        {
+          "value": "B",
+          "label": "Agar tidak perlu makan"
+        },
+        {
+          "value": "C",
+          "label": "Agar kulit berubah warna"
+        }
+      ],
+      "correct": "A",
+      "explain": "Kekurangan air menyebabkan dehidrasi."
+    },
+    {
+      "id": "lat-k4-ipas-06",
+      "level": "hots",
+      "competency": "Zat gizi dan sumber makanan",
+      "question_type": "single_choice",
+      "question_text": "Menu makan yang paling seimbang adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Nasi, ikan, sayur, dan buah"
+        },
+        {
+          "value": "B",
+          "label": "Nasi dan kerupuk saja"
+        },
+        {
+          "value": "C",
+          "label": "Permen dan minuman manis"
+        }
+      ],
+      "correct": "A",
+      "explain": "Menu seimbang memuat karbohidrat, protein, vitamin, dan mineral."
+    }
+  ]
+}

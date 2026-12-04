@@ -431,3 +431,28 @@ export function MuteButton() {
     </button>
   );
 }
+
+// ---------- umpan balik latihan ----------
+
+export function FeedbackPanel({ fb, onNext }: { fb: { correct: boolean; answerLabel: string; explain: string }; onNext: () => void }) {
+  return (
+    <div className="modal-wrap">
+      <div className={`feedback ${fb.correct ? "fb-ok" : "fb-no"}`}>
+        <div className="fb-badge">{fb.correct ? "✔" : "✘"}</div>
+        <h2>{fb.correct ? "Benar! MasyaAllah" : "Belum tepat"}</h2>
+        {!fb.correct && (
+          <p className="fb-answer">
+            Jawaban yang benar: <b><Rich text={fb.answerLabel} /></b>
+          </p>
+        )}
+        <p className="fb-explain">
+          <span>💡 Pembahasan</span>
+          <Rich text={fb.explain} />
+        </p>
+        <button className="btn-primary" onClick={onNext} autoFocus>
+          Lanjut
+        </button>
+      </div>
+    </div>
+  );
+}

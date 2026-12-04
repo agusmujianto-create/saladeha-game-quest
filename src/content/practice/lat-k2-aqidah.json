@@ -1,0 +1,171 @@
+{
+  "package_id": "lat-k2-aqidah",
+  "title": "Latihan Aqidah",
+  "grade": 2,
+  "subject": "aqidah",
+  "subject_label": "Aqidah",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k2-aqidah-01",
+      "level": "mudah",
+      "competency": "Asmaul Husna",
+      "question_type": "single_choice",
+      "question_text": "Nama Allah yang artinya Maha Mendengar adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Al-Bashir"
+        },
+        {
+          "value": "B",
+          "label": "As-Sami’"
+        },
+        {
+          "value": "C",
+          "label": "Ar-Rahim"
+        }
+      ],
+      "correct": "B",
+      "explain": "As-Sami’ = Maha Mendengar. Al-Bashir = Maha Melihat."
+    },
+    {
+      "id": "lat-k2-aqidah-02",
+      "level": "mudah",
+      "competency": "Asmaul Husna",
+      "question_type": "single_choice",
+      "question_text": "Nama Allah yang artinya Maha Penyayang adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Ar-Rahim"
+        },
+        {
+          "value": "B",
+          "label": "Al-Mumit"
+        },
+        {
+          "value": "C",
+          "label": "Al-Bashir"
+        }
+      ],
+      "correct": "A",
+      "explain": "Ar-Rahim = Maha Penyayang."
+    },
+    {
+      "id": "lat-k2-aqidah-03",
+      "level": "menengah",
+      "competency": "Asmaul Husna",
+      "question_type": "single_choice",
+      "question_text": "Allah menyayangi semua makhluk-Nya. Asmaul Husna yang sesuai adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Al-Mumit"
+        },
+        {
+          "value": "B",
+          "label": "Ar-Rahim"
+        },
+        {
+          "value": "C",
+          "label": "As-Sami’"
+        }
+      ],
+      "correct": "B",
+      "explain": "Ar-Rahim = Maha Penyayang."
+    },
+    {
+      "id": "lat-k2-aqidah-04",
+      "level": "menengah",
+      "competency": "Meneladani Asmaul Husna",
+      "question_type": "single_choice",
+      "question_text": "Karena Allah Maha Mendengar, kita sebaiknya ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Berkata baik"
+        },
+        {
+          "value": "B",
+          "label": "Berkata kasar"
+        },
+        {
+          "value": "C",
+          "label": "Berteriak kepada teman"
+        }
+      ],
+      "correct": "A",
+      "explain": "Allah mendengar semua ucapan kita, maka ucapkan yang baik."
+    },
+    {
+      "id": "lat-k2-aqidah-05",
+      "level": "hots",
+      "competency": "Meneladani Asmaul Husna",
+      "question_type": "single_choice",
+      "question_text": "Sinta tetap jujur walaupun tidak ada guru yang melihat. Sinta yakin bahwa Allah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Maha Melihat (Al-Bashir)"
+        },
+        {
+          "value": "B",
+          "label": "Maha Mematikan (Al-Mumit)"
+        },
+        {
+          "value": "C",
+          "label": "Maha Mendengar saja"
+        }
+      ],
+      "correct": "A",
+      "explain": "Allah Al-Bashir melihat semua perbuatan kita, di mana pun dan kapan pun."
+    },
+    {
+      "id": "lat-k2-aqidah-06",
+      "level": "hots",
+      "competency": "Meneladani Asmaul Husna",
+      "question_type": "single_choice",
+      "question_text": "Mengingat Allah adalah Al-Mumit (Maha Mematikan) membuat kita sebaiknya ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Rajin beribadah dan berbuat baik"
+        },
+        {
+          "value": "B",
+          "label": "Malas beribadah"
+        },
+        {
+          "value": "C",
+          "label": "Sombong kepada teman"
+        }
+      ],
+      "correct": "A",
+      "explain": "Semua makhluk akan meninggal, maka kita bersiap dengan ibadah dan amal baik."
+    }
+  ]
+}

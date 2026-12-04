@@ -73,3 +73,31 @@ describe("konten paket", () => {
     });
   }
 });
+
+describe("paket latihan (lapis luar)", () => {
+  const files = import.meta.glob<{
+    package_id: string;
+    grade: number;
+    questions: Array<{ id: string; level: string; question_text: string; options: Array<{ value: string }>; correct: string; explain: string }>;
+  }>("../content/practice/*.json", { eager: true, import: "default" });
+  const all = Object.values(files);
+
+  it("ada latihan untuk kelas 2–6, tiap paket punya 3 level dan kunci + pembahasan yang valid", () => {
+    expect(new Set(all.map((p) => p.grade))).toEqual(new Set([2, 3, 4, 5, 6]));
+    for (const p of all) {
+      for (const lv of ["mudah", "menengah", "hots"]) expect(p.questions.some((q) => q.level === lv), `${p.package_id}/${lv}`).toBe(true);
+      for (const q of p.questions) {
+        expect(q.options.map((o) => o.value), q.id).toContain(q.correct);
+        expect(q.explain.length, q.id).toBeGreaterThan(5);
+      }
+    }
+  });
+
+  it("tidak ada soal latihan yang sama persis dengan soal UAS privat", () => {
+    const real = import.meta.glob<{ questions: Array<{ question_text: string }> }>("../content/private/packages/*.json", { eager: true, import: "default" });
+    const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+    const set = new Set(Object.values(real).flatMap((p) => p.questions.map((q) => norm(q.question_text))));
+    const dup = all.flatMap((p) => p.questions.filter((q) => set.has(norm(q.question_text))).map((q) => q.id));
+    expect(dup).toEqual([]);
+  });
+});

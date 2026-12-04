@@ -1,0 +1,195 @@
+{
+  "package_id": "lat-k2-matematika",
+  "title": "Latihan Matematika",
+  "grade": 2,
+  "subject": "matematika",
+  "subject_label": "Matematika",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k2-matematika-01",
+      "level": "mudah",
+      "competency": "Bilangan cacah & nilai tempat",
+      "question_type": "single_choice",
+      "question_text": "Lambang bilangan dari dua ratus tiga puluh satu adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "213"
+        },
+        {
+          "value": "B",
+          "label": "231"
+        },
+        {
+          "value": "C",
+          "label": "321"
+        },
+        {
+          "value": "D",
+          "label": "312"
+        }
+      ],
+      "correct": "B",
+      "explain": "Dua ratus (2) tiga puluh (3) satu (1) = 231."
+    },
+    {
+      "id": "lat-k2-matematika-02",
+      "level": "mudah",
+      "competency": "Operasi hitung bilangan",
+      "question_type": "single_choice",
+      "question_text": "Hasil dari 42 + 35 adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "67"
+        },
+        {
+          "value": "B",
+          "label": "77"
+        },
+        {
+          "value": "C",
+          "label": "87"
+        },
+        {
+          "value": "D",
+          "label": "75"
+        }
+      ],
+      "correct": "B",
+      "explain": "42 + 35 = 77."
+    },
+    {
+      "id": "lat-k2-matematika-03",
+      "level": "menengah",
+      "competency": "Bilangan cacah & nilai tempat",
+      "question_type": "single_choice",
+      "question_text": "Pada bilangan 563, angka 6 bernilai ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "6"
+        },
+        {
+          "value": "B",
+          "label": "60"
+        },
+        {
+          "value": "C",
+          "label": "600"
+        },
+        {
+          "value": "D",
+          "label": "63"
+        }
+      ],
+      "correct": "B",
+      "explain": "Angka 6 berada di tempat puluhan, nilainya 60."
+    },
+    {
+      "id": "lat-k2-matematika-04",
+      "level": "menengah",
+      "competency": "Operasi hitung bilangan",
+      "question_type": "single_choice",
+      "question_text": "Hasil dari 84 - 39 adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "45"
+        },
+        {
+          "value": "B",
+          "label": "55"
+        },
+        {
+          "value": "C",
+          "label": "35"
+        },
+        {
+          "value": "D",
+          "label": "43"
+        }
+      ],
+      "correct": "A",
+      "explain": "84 − 39 = 45."
+    },
+    {
+      "id": "lat-k2-matematika-05",
+      "level": "hots",
+      "competency": "Soal cerita operasi hitung",
+      "question_type": "single_choice",
+      "question_text": "Ani mempunyai 135 kelereng. Ia membeli lagi 40 kelereng, lalu memberikan 25 kelereng kepada adik. Kelereng Ani sekarang ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "140"
+        },
+        {
+          "value": "B",
+          "label": "150"
+        },
+        {
+          "value": "C",
+          "label": "160"
+        },
+        {
+          "value": "D",
+          "label": "175"
+        }
+      ],
+      "correct": "B",
+      "explain": "135 + 40 = 175, lalu 175 − 25 = 150."
+    },
+    {
+      "id": "lat-k2-matematika-06",
+      "level": "hots",
+      "competency": "Waktu",
+      "question_type": "single_choice",
+      "question_text": "Kegiatan dimulai pukul 08.00 dan berakhir pukul 09.30. Lama kegiatan adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "1 jam"
+        },
+        {
+          "value": "B",
+          "label": "1 jam 30 menit"
+        },
+        {
+          "value": "C",
+          "label": "2 jam"
+        },
+        {
+          "value": "D",
+          "label": "30 menit"
+        }
+      ],
+      "correct": "B",
+      "explain": "Dari 08.00 ke 09.00 = 1 jam, ditambah 30 menit = 1 jam 30 menit."
+    }
+  ]
+}

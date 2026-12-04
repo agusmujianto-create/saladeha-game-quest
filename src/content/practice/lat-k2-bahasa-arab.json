@@ -1,0 +1,167 @@
+{
+  "package_id": "lat-k2-bahasa-arab",
+  "title": "Latihan Bahasa Arab",
+  "grade": 2,
+  "subject": "bahasa-arab",
+  "subject_label": "Bahasa Arab",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k2-bahasa-arab-01",
+      "level": "mudah",
+      "competency": "Mengenal bilangan Arab 1–10",
+      "question_type": "single_choice",
+      "question_text": "Angka ٤ dibaca ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "خَمْسَةٌ"
+        },
+        {
+          "value": "B",
+          "label": "أَرْبَعَةٌ"
+        },
+        {
+          "value": "C",
+          "label": "ثَلَاثَةٌ"
+        }
+      ],
+      "correct": "B",
+      "explain": "٤ adalah empat, dalam bahasa Arab أَرْبَعَةٌ."
+    },
+    {
+      "id": "lat-k2-bahasa-arab-02",
+      "level": "mudah",
+      "competency": "Kosakata benda",
+      "question_type": "single_choice",
+      "question_text": "Bahasa Arab dari pintu adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "بَابٌ"
+        },
+        {
+          "value": "B",
+          "label": "قَلَمٌ"
+        },
+        {
+          "value": "C",
+          "label": "كِتَابٌ"
+        }
+      ],
+      "correct": "A",
+      "explain": "Pintu = بَابٌ. قَلَمٌ = pena, كِتَابٌ = buku."
+    },
+    {
+      "id": "lat-k2-bahasa-arab-03",
+      "level": "menengah",
+      "competency": "Mengenal bilangan Arab puluhan",
+      "question_type": "single_choice",
+      "question_text": "Angka Arab dari tiga puluh adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "٢٠"
+        },
+        {
+          "value": "B",
+          "label": "٣٠"
+        },
+        {
+          "value": "C",
+          "label": "١٣"
+        }
+      ],
+      "correct": "B",
+      "explain": "Tiga puluh ditulis ٣٠ (٣ lalu ٠)."
+    },
+    {
+      "id": "lat-k2-bahasa-arab-04",
+      "level": "menengah",
+      "competency": "Isim isyarah (kata tunjuk)",
+      "question_type": "single_choice",
+      "question_text": "Pilih kata tunjuk yang tepat: ........ سَبُّوْرَةٌ",
+      "options": [
+        {
+          "value": "A",
+          "label": "هٰذَا"
+        },
+        {
+          "value": "B",
+          "label": "هٰذِهِ"
+        }
+      ],
+      "correct": "B",
+      "explain": "سَبُّوْرَةٌ berakhiran ة (perempuan), jadi memakai هٰذِهِ."
+    },
+    {
+      "id": "lat-k2-bahasa-arab-05",
+      "level": "hots",
+      "competency": "Menerjemahkan kalimat sederhana",
+      "question_type": "single_choice",
+      "question_text": "Terjemahkan kalimat berikut: هٰذَا قَلَمٌ طَوِيْلٌ",
+      "options": [
+        {
+          "value": "A",
+          "label": "Ini pena panjang"
+        },
+        {
+          "value": "B",
+          "label": "Itu buku kecil"
+        },
+        {
+          "value": "C",
+          "label": "Ini pintu besar"
+        }
+      ],
+      "correct": "A",
+      "explain": "هٰذَا = ini, قَلَمٌ = pena, طَوِيْلٌ = panjang."
+    },
+    {
+      "id": "lat-k2-bahasa-arab-06",
+      "level": "hots",
+      "competency": "Urutan bilangan Arab",
+      "question_type": "single_choice",
+      "question_text": "Lengkapi urutan bilangan: ١٢ – ١٣ – .... – ١٥",
+      "options": [
+        {
+          "value": "A",
+          "label": "١٤"
+        },
+        {
+          "value": "B",
+          "label": "١٦"
+        },
+        {
+          "value": "C",
+          "label": "١١"
+        }
+      ],
+      "correct": "A",
+      "explain": "Setelah 13 adalah 14 = ١٤."
+    }
+  ]
+}

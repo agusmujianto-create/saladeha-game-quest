@@ -1,0 +1,203 @@
+{
+  "package_id": "lat-k2-bahasa-indonesia",
+  "title": "Latihan Bahasa Indonesia",
+  "grade": 2,
+  "subject": "bahasa-indonesia",
+  "subject_label": "Bahasa Indonesia",
+  "duration_minutes": 30,
+  "review_status": "Soal latihan dari kisi-kisi UAS (bukan soal UAS asli)",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-k2-bahasa-indonesia-01",
+      "level": "mudah",
+      "competency": "Memahami bacaan",
+      "question_type": "single_choice",
+      "question_text": "Kapan Dodi pergi ke kebun?",
+      "options": [
+        {
+          "value": "A",
+          "label": "Hari Senin"
+        },
+        {
+          "value": "B",
+          "label": "Hari Sabtu"
+        },
+        {
+          "value": "C",
+          "label": "Hari Minggu"
+        },
+        {
+          "value": "D",
+          "label": "Hari Rabu"
+        }
+      ],
+      "correct": "B",
+      "explain": "Bacaan menyebut: Pada hari Sabtu, Dodi pergi ke kebun.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "Pada hari Sabtu, Dodi pergi ke kebun bersama ayah. Mereka memetik jambu. Dodi membawa keranjang kecil. Ayah senang karena Dodi rajin membantu."
+      }
+    },
+    {
+      "id": "lat-k2-bahasa-indonesia-02",
+      "level": "mudah",
+      "competency": "Memahami bacaan",
+      "question_type": "single_choice",
+      "question_text": "Apa yang dipetik Dodi dan ayah?",
+      "options": [
+        {
+          "value": "A",
+          "label": "Mangga"
+        },
+        {
+          "value": "B",
+          "label": "Jeruk"
+        },
+        {
+          "value": "C",
+          "label": "Jambu"
+        },
+        {
+          "value": "D",
+          "label": "Rambutan"
+        }
+      ],
+      "correct": "C",
+      "explain": "Bacaan menyebut: Mereka memetik jambu.",
+      "stimulus": {
+        "title": "Bacaan",
+        "text": "Pada hari Sabtu, Dodi pergi ke kebun bersama ayah. Mereka memetik jambu. Dodi membawa keranjang kecil. Ayah senang karena Dodi rajin membantu."
+      }
+    },
+    {
+      "id": "lat-k2-bahasa-indonesia-03",
+      "level": "menengah",
+      "competency": "Tanda baca",
+      "question_type": "single_choice",
+      "question_text": "Tanda baca pada akhir kalimat perintah adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "titik (.)"
+        },
+        {
+          "value": "B",
+          "label": "koma (,)"
+        },
+        {
+          "value": "C",
+          "label": "tanda tanya (?)"
+        },
+        {
+          "value": "D",
+          "label": "tanda seru (!)"
+        }
+      ],
+      "correct": "D",
+      "explain": "Kalimat perintah diakhiri tanda seru (!), contoh: Tutup pintunya!"
+    },
+    {
+      "id": "lat-k2-bahasa-indonesia-04",
+      "level": "menengah",
+      "competency": "Kata tanya",
+      "question_type": "single_choice",
+      "question_text": "Kata tanya untuk menanyakan waktu adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "siapa"
+        },
+        {
+          "value": "B",
+          "label": "kapan"
+        },
+        {
+          "value": "C",
+          "label": "di mana"
+        },
+        {
+          "value": "D",
+          "label": "apa"
+        }
+      ],
+      "correct": "B",
+      "explain": "Kapan dipakai untuk menanyakan waktu."
+    },
+    {
+      "id": "lat-k2-bahasa-indonesia-05",
+      "level": "hots",
+      "competency": "Menyusun kalimat",
+      "question_type": "single_choice",
+      "question_text": "Susunan kata yang benar dari “sepeda – naik – Tono” adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Tono naik sepeda."
+        },
+        {
+          "value": "B",
+          "label": "Naik sepeda Tono."
+        },
+        {
+          "value": "C",
+          "label": "Sepeda Tono naik."
+        },
+        {
+          "value": "D",
+          "label": "Tono sepeda naik."
+        }
+      ],
+      "correct": "A",
+      "explain": "Pola kalimat: siapa (Tono) – melakukan apa (naik) – apa (sepeda)."
+    },
+    {
+      "id": "lat-k2-bahasa-indonesia-06",
+      "level": "hots",
+      "competency": "Kalimat tanya",
+      "question_type": "single_choice",
+      "question_text": "Kalimat tanya yang sesuai untuk jawaban “Aku tinggal di Bogor.” adalah ....",
+      "options": [
+        {
+          "value": "A",
+          "label": "Siapa namamu?"
+        },
+        {
+          "value": "B",
+          "label": "Di mana kamu tinggal?"
+        },
+        {
+          "value": "C",
+          "label": "Kapan kamu pulang?"
+        },
+        {
+          "value": "D",
+          "label": "Mengapa kamu menangis?"
+        }
+      ],
+      "correct": "B",
+      "explain": "Jawaban menyebut tempat, jadi pertanyaannya memakai di mana."
+    }
+  ]
+}
