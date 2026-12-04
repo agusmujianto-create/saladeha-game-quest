@@ -9,3 +9,4 @@ dist
 # Soal ujian ASLI dan kuncinya: jangan pernah masuk repo publik
 src/content/private/
 supabase/private/
+soal/

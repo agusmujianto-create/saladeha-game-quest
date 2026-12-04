@@ -39,10 +39,10 @@ for (const file of fs.readdirSync(pkgDir).filter((f) => f.endsWith(".json")).sor
   lines.push(`-- ${p.title} Kelas ${p.grade} (${file}) — ${p.questions.length} soal`);
   lines.push(
     `insert into public.quest_packages (id, title, grade, subject, subject_label, duration_minutes, levels, scoring_config, status, review_status, updated_at)
-values (${q(p.package_id)}, ${q(p.title)}, ${p.grade}, ${q(p.subject)}, ${q(p.subject_label)}, ${p.duration_minutes}, ${j(p.levels)}, ${j(p.scoring_config)}, 'published', ${q(p.review_status)}, now())
+values (${q(p.package_id)}, ${q(p.title)}, ${p.grade}, ${q(p.subject)}, ${q(p.subject_label)}, ${p.duration_minutes}, ${j(p.levels)}, ${j(p.scoring_config)}, ${q(p.status ?? 'published')}, ${q(p.review_status)}, now())
 on conflict (id) do update set title = excluded.title, grade = excluded.grade, subject = excluded.subject, subject_label = excluded.subject_label,
   duration_minutes = excluded.duration_minutes, levels = excluded.levels, scoring_config = excluded.scoring_config,
-  review_status = excluded.review_status, updated_at = now();`,
+  status = excluded.status, review_status = excluded.review_status, updated_at = now();`,
   );
   // Soal yang dihapus dari JSON ikut dihapus dari paket (selama belum pernah dijawab).
   lines.push(
