@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AdminApi, AdminError, type AdminClassDetail, type AdminClassRow } from "./AdminApi";
+import { AdminApi, AdminError, type AdminClassDetail, type AdminClassRow, type AdminPackage, type AdminRoom } from "./AdminApi";
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -170,8 +170,8 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
         <section className="admin-card no-print">
           <h2>Akun siswa per kelas (tahun ajaran berjalan)</h2>
           <p className="admin-note">
-            Siswa masuk game dengan <b>kode kelas</b> → pilih nama → <b>PIN 4 digit</b>. Soal ujian belum dipublikasikan, jadi siswa yang masuk akan
-            melihat "belum ada ujian".
+            Siswa masuk game dengan <b>kode kelas</b> → pilih nama → <b>PIN 4 digit</b>. Pilih kelas untuk membuat PIN dan <b>membuka ujian</b>; siswa
+            hanya melihat ujian yang sedang dibuka untuk kelasnya.
           </p>
           {!classes && busy && <p>Memuat…</p>}
           <div className="admin-classes">
@@ -197,6 +197,19 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
               ← Semua kelas
             </button>
             <h2>{detail.name}</h2>
+          </section>
+
+          <ExamSection
+            api={api}
+            classId={detail.id}
+            className={detail.name}
+            grade={classes?.find((c) => c.id === detail.id)?.level ?? (Number(detail.name.match(/\d+/)?.[0]) || 0)}
+            ready={!!detail.code && detail.students.some((s) => s.has_pin)}
+            onError={fail}
+          />
+
+          <section className="admin-card no-print">
+            <h2>Akun siswa</h2>
             <div className="admin-code">
               <span>Kode kelas</span>
               <b>{detail.code ?? "—"}</b>
@@ -270,5 +283,210 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
         </>
       )}
     </div>
+  );
+}
+
+const DURATIONS: Array<{ minutes: number; label: string }> = [
+  { minutes: 30, label: "30 menit" },
+  { minutes: 45, label: "45 menit" },
+  { minutes: 60, label: "1 jam" },
+  { minutes: 90, label: "1,5 jam" },
+  { minutes: 120, label: "2 jam" },
+  { minutes: 180, label: "3 jam" },
+  { minutes: 60 * 24, label: "1 hari" },
+  { minutes: 60 * 24 * 3, label: "3 hari" },
+  { minutes: 60 * 24 * 7, label: "7 hari" },
+];
+
+const jam = (iso: string) => {
+  const d = new Date(iso);
+  const sameDay = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString("id-ID", sameDay ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+};
+const sisa = (iso: string, now: number) => {
+  const m = Math.max(0, Math.round((new Date(iso).getTime() - now) / 60000));
+  if (m >= 60 * 24) return `${Math.floor(m / 1440)} hari ${Math.floor((m % 1440) / 60)} jam`;
+  if (m >= 60) return `${Math.floor(m / 60)} jam ${m % 60} mnt`;
+  return `${m} mnt`;
+};
+
+/** Buka ujian untuk satu kelas (pilih mapel + durasi), pantau, tambah waktu, tutup. */
+function ExamSection({
+  api,
+  classId,
+  className,
+  grade,
+  ready,
+  onError,
+}: {
+  api: AdminApi;
+  classId: string;
+  className: string;
+  grade: number;
+  ready: boolean;
+  onError: (e: unknown) => void;
+}) {
+  const [packages, setPackages] = useState<AdminPackage[] | null>(null);
+  const [rooms, setRooms] = useState<AdminRoom[] | null>(null);
+  const [pkg, setPkg] = useState("");
+  const [minutes, setMinutes] = useState(90);
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const [p, r] = await Promise.all([api.packagesForGrade(grade), api.rooms(classId)]);
+      setPackages(p);
+      setRooms(r);
+      setPkg((cur) => (cur && p.some((x) => x.id === cur) ? cur : (p[0]?.id ?? "")));
+      setNow(Date.now());
+    } catch (e) {
+      onError(e);
+    }
+  }, [api, classId, grade, onError]);
+
+  useEffect(() => {
+    void load();
+    const t = window.setInterval(() => void load(), 30000);
+    return () => window.clearInterval(t);
+  }, [load]);
+
+  const title = (id: string) => packages?.find((p) => p.id === id)?.subject_label ?? id;
+  const isActive = (r: AdminRoom) => r.status === "open" && new Date(r.closes_at).getTime() > now;
+  const active = rooms?.filter(isActive) ?? [];
+  const past = rooms?.filter((r) => !isActive(r)) ?? [];
+  const already = active.some((r) => r.package_id === pkg);
+
+  const act = async (fn: () => Promise<string | void>) => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const m = await fn();
+      if (m) setNotice(m);
+      await load();
+    } catch (e) {
+      onError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const open = () =>
+    act(async () => {
+      const d = DURATIONS.find((x) => x.minutes === minutes)?.label ?? `${minutes} menit`;
+      if (!window.confirm(`Buka ujian ${title(pkg)} untuk ${className} selama ${d}?\nSiswa bisa langsung mengerjakan setelah masuk ke game.`)) return;
+      const r = await api.openRoom(pkg, classId, minutes);
+      return `✔ Ujian ${title(pkg)} dibuka sampai ${jam(r.closes_at)}.`;
+    });
+
+  const extend = (r: AdminRoom, m: number) =>
+    act(async () => {
+      const x = await api.extendRoom(r.id, m);
+      return `✔ Waktu ${title(r.package_id)} ditambah, kini sampai ${jam(x.closes_at)}.`;
+    });
+
+  const close = (r: AdminRoom) =>
+    act(async () => {
+      if (!window.confirm(`Tutup ujian ${title(r.package_id)} sekarang?\nSiswa yang belum selesai tidak bisa melanjutkan (jawaban yang sudah masuk tetap tersimpan).`)) return;
+      await api.closeRoom(r.id);
+      return `Ujian ${title(r.package_id)} ditutup.`;
+    });
+
+  return (
+    <section className="admin-card no-print">
+      <h2>Ujian</h2>
+      {!ready && <p className="admin-err">Kelas ini belum punya kode kelas atau PIN siswa, jadi siswa belum bisa masuk game. Buat dulu di bagian Akun siswa.</p>}
+
+      {packages && !packages.length ? (
+        <p className="admin-note">Belum ada paket ujian terbit untuk kelas {grade}.</p>
+      ) : (
+        <div className="admin-open">
+          <label>
+            Mapel
+            <select value={pkg} onChange={(e) => setPkg(e.target.value)} disabled={busy || !packages}>
+              {packages?.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.subject_label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Dibuka selama
+            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} disabled={busy}>
+              {DURATIONS.map((d) => (
+                <option key={d.minutes} value={d.minutes}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="admin-btn primary" onClick={open} disabled={busy || !pkg || already}>
+            {already ? "Sedang dibuka" : "Buka ujian"}
+          </button>
+        </div>
+      )}
+      <p className="admin-note">
+        Ujian langsung dibuka dan otomatis tertutup saat waktunya habis. Jawaban yang masuk sampai 5 menit setelahnya masih diterima. Nilai otomatis
+        tercatat di Penilaian Sumatif salamdeha.org.
+      </p>
+      {notice && <p className="admin-ok">{notice}</p>}
+
+      {active.length > 0 && (
+        <>
+          <h3>Sedang dibuka</h3>
+          {active.map((r) => (
+            <div key={r.id} className="admin-room live">
+              <div>
+                <b>{title(r.package_id)}</b>
+                <span>
+                  sampai {jam(r.closes_at)} · sisa {sisa(r.closes_at, now)}
+                </span>
+                <span>
+                  {r.started} mulai · {r.finished} selesai{r.avg !== null ? ` · rata-rata ${String(r.avg).replace(".", ",")}` : ""}
+                </span>
+              </div>
+              <div className="admin-room-actions">
+                <button className="admin-btn small" onClick={() => extend(r, 15)} disabled={busy}>
+                  +15 mnt
+                </button>
+                <button className="admin-btn small" onClick={() => extend(r, 60)} disabled={busy}>
+                  +1 jam
+                </button>
+                <button className="admin-btn small danger" onClick={() => close(r)} disabled={busy}>
+                  Tutup
+                </button>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+
+      {past.length > 0 && (
+        <>
+          <h3>Riwayat</h3>
+          {past.map((r) => (
+            <div key={r.id} className="admin-room">
+              <div>
+                <b>{title(r.package_id)}</b>
+                <span>
+                  {jam(r.opens_at)} – {jam(r.closes_at)} · {r.status === "closed" ? "ditutup" : "waktu habis"}
+                </span>
+                <span>
+                  {r.finished} selesai{r.started > r.finished ? ` · ${r.started - r.finished} tidak selesai` : ""}
+                  {r.avg !== null ? ` · rata-rata ${String(r.avg).replace(".", ",")}` : ""}
+                </span>
+              </div>
+              <div className="admin-room-actions">
+                <button className="admin-btn small" onClick={() => extend(r, 30)} disabled={busy}>
+                  Buka lagi 30 mnt
+                </button>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+    </section>
   );
 }

@@ -22,6 +22,26 @@ export interface AdminClassDetail {
   students: Array<{ id: string; name: string; has_pin: boolean; pin_updated_at: string | null; locked: boolean }>;
 }
 
+export interface AdminPackage {
+  id: string;
+  title: string;
+  subject_label: string;
+  grade: number;
+}
+
+export interface AdminRoom {
+  id: string;
+  code: string;
+  package_id: string;
+  status: "open" | "closed";
+  opens_at: string;
+  closes_at: string;
+  created_at: string;
+  started: number;
+  finished: number;
+  avg: number | null;
+}
+
 export class AdminError extends Error {
   constructor(
     readonly code: string,
@@ -83,7 +103,10 @@ export class AdminApi {
       body: JSON.stringify(args),
     }).catch(() => null);
     if (!res) throw new AdminError("NETWORK", "Tidak bisa terhubung ke server. Periksa internet.");
-    if (res.ok) return (await res.json()) as T;
+    if (res.ok) {
+      const text = await res.text(); // fungsi void → 204 tanpa isi
+      return (text ? JSON.parse(text) : null) as T;
+    }
     let msg = "";
     try {
       msg = ((await res.json()) as { message?: string }).message ?? "";
@@ -96,6 +119,67 @@ export class AdminApi {
     }
     if (msg.includes("QUEST_FORBIDDEN") || res.status === 401 || res.status === 403) throw new AdminError("FORBIDDEN", "Akun ini bukan super admin / admin.");
     throw new AdminError("SERVER", `Server menolak permintaan (${msg || res.status}).`);
+  }
+
+  private async rest<T>(path: string): Promise<T> {
+    const res = await fetch(`${this.url}/rest/v1/${path}`, {
+      headers: { apikey: this.anonKey, Authorization: `Bearer ${this.token ?? this.anonKey}` },
+    }).catch(() => null);
+    if (!res) throw new AdminError("NETWORK", "Tidak bisa terhubung ke server. Periksa internet.");
+    if (res.status === 401) {
+      this.signOut();
+      throw new AdminError("EXPIRED", "Sesi login habis. Silakan masuk lagi.");
+    }
+    if (!res.ok) throw new AdminError("SERVER", `Server menolak permintaan (${res.status}).`);
+    return (await res.json()) as T;
+  }
+
+  /** Paket ujian yang sudah terbit untuk satu jenjang kelas. */
+  packagesForGrade(grade: number) {
+    return this.rest<AdminPackage[]>(`quest_packages?grade=eq.${grade}&status=eq.published&select=id,title,subject_label,grade&order=subject_label`);
+  }
+
+  /** Ruang ujian kelas ini (terbaru dulu) + ringkasan sesi siswanya. */
+  async rooms(classId: string): Promise<AdminRoom[]> {
+    const rooms = await this.rest<Omit<AdminRoom, "started" | "finished" | "avg">[]>(
+      `quest_rooms?class_id=eq.${classId}&select=id,code,package_id,status,opens_at,closes_at,created_at&order=created_at.desc&limit=30`,
+    );
+    if (!rooms.length) return [];
+    const ses = await this.rest<Array<{ room_id: string; status: string; score: number | null }>>(
+      `quest_sessions?room_id=in.(${rooms.map((r) => r.id).join(",")})&select=room_id,status,score`,
+    );
+    return rooms.map((r) => {
+      const mine = ses.filter((s) => s.room_id === r.id && s.status !== "invalidated");
+      const done = mine.filter((s) => s.status === "graded" && s.score !== null);
+      return {
+        ...r,
+        started: mine.length,
+        finished: done.length,
+        avg: done.length ? Math.round((done.reduce((a, s) => a + Number(s.score), 0) / done.length) * 10) / 10 : null,
+      };
+    });
+  }
+
+  openRoom(packageId: string, classId: string, minutes: number) {
+    return this.rpc<{ room_id: string; code: string; closes_at: string }>("quest_open_room", {
+      p_package_id: packageId,
+      p_class_id: classId,
+      p_minutes: minutes,
+      p_require_pin: true,
+    });
+  }
+  closeRoom(roomId: string) {
+    return this.rpc<null>("quest_close_room", { p_room_id: roomId });
+  }
+  async extendRoom(roomId: string, minutes: number) {
+    try {
+      return await this.rpc<{ closes_at: string }>("quest_extend_room", { p_room_id: roomId, p_minutes: minutes });
+    } catch (e) {
+      if (e instanceof AdminError && /quest_extend_room|PGRST202|404/.test(e.message)) {
+        throw new AdminError("MISSING", "Fitur tambah waktu belum aktif: jalankan file SQL 20261205_quest_004_extend_room.sql di Supabase.");
+      }
+      throw e;
+    }
   }
 
   classes() {
