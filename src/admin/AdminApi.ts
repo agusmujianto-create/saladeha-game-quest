@@ -1,6 +1,7 @@
 /**
  * Klien superadmin: login dengan akun salamdeha.org (Supabase Auth, email + kata sandi)
- * lalu memanggil fungsi quest_admin_* yang memeriksa peran super_admin/admin di server.
+ * lalu memanggil fungsi quest_* yang memeriksa peran di server: admin mengelola akun siswa & ujian semua
+ * kelas, guru hanya membuka/menutup/menambah waktu ujian kelas yang ia ampu.
  * Kata sandi tidak pernah disimpan; hanya access token sesi di sessionStorage (hilang saat tab ditutup).
  */
 
@@ -117,7 +118,7 @@ export class AdminApi {
       this.signOut();
       throw new AdminError("EXPIRED", "Sesi login habis. Silakan masuk lagi.");
     }
-    if (msg.includes("QUEST_FORBIDDEN") || res.status === 401 || res.status === 403) throw new AdminError("FORBIDDEN", "Akun ini bukan super admin / admin.");
+    if (msg.includes("QUEST_FORBIDDEN") || res.status === 401 || res.status === 403) throw new AdminError("FORBIDDEN", "Akun ini tidak punya akses. Gunakan akun guru kelas ini atau admin salamdeha.org.");
     throw new AdminError("SERVER", `Server menolak permintaan (${msg || res.status}).`);
   }
 
@@ -176,14 +177,24 @@ export class AdminApi {
       return await this.rpc<{ closes_at: string }>("quest_extend_room", { p_room_id: roomId, p_minutes: minutes });
     } catch (e) {
       if (e instanceof AdminError && /quest_extend_room|PGRST202|404/.test(e.message)) {
-        throw new AdminError("MISSING", "Fitur tambah waktu belum aktif: jalankan file SQL 20261205_quest_004_extend_room.sql di Supabase.");
+        throw new AdminError("MISSING", "Fitur tambah waktu belum aktif: jalankan file SQL 20261205_quest_004_guru_buka_ujian.sql di Supabase.");
       }
       throw e;
     }
   }
 
-  classes() {
-    return this.rpc<AdminClassRow[]>("quest_admin_classes");
+  /** Kelas yang boleh dikelola (admin: semua; guru: kelas ampuannya). */
+  async classes(): Promise<{ canManageAccounts: boolean; classes: AdminClassRow[] }> {
+    try {
+      const r = await this.rpc<{ can_manage_accounts: boolean; classes: AdminClassRow[] }>("quest_staff_classes");
+      return { canManageAccounts: r.can_manage_accounts, classes: r.classes };
+    } catch (e) {
+      // SQL 004 belum dijalankan → pakai fungsi lama (khusus admin).
+      if (e instanceof AdminError && /quest_staff_classes|PGRST202/.test(e.message)) {
+        return { canManageAccounts: true, classes: await this.rpc<AdminClassRow[]>("quest_admin_classes") };
+      }
+      throw e;
+    }
   }
   classDetail(classId: string) {
     return this.rpc<AdminClassDetail>("quest_admin_class", { p_class_id: classId });

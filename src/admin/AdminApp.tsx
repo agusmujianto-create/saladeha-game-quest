@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
-import { AdminApi, AdminError, type AdminClassDetail, type AdminClassRow, type AdminPackage, type AdminRoom } from "./AdminApi";
+import {
+  AdminApi,
+  AdminError,
+  type AdminClassDetail,
+  type AdminClassRow,
+  type AdminPackage,
+  type AdminRoom,
+} from "./AdminApi";
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const api = import.meta.env.VITE_QUEST_MODE === "supabase" && URL_ && KEY ? new AdminApi(URL_, KEY) : null;
+const api =
+  import.meta.env.VITE_QUEST_MODE === "supabase" && URL_ && KEY
+    ? new AdminApi(URL_, KEY)
+    : null;
 const GAME_URL = "game.salamdeha.org";
 
-const msg = (e: unknown) => (e instanceof AdminError || e instanceof Error ? e.message : "Terjadi kesalahan.");
+const msg = (e: unknown) =>
+  e instanceof AdminError || e instanceof Error
+    ? e.message
+    : "Terjadi kesalahan.";
 
 /** Halaman superadmin (/admin): akun siswa = kode kelas + PIN, dan cetak kartu login. */
 export default function AdminApp() {
@@ -17,12 +30,19 @@ export default function AdminApp() {
       <div className="admin">
         <div className="admin-card">
           <h1>Admin Salamdeha Quest</h1>
-          <p>Halaman ini hanya bekerja bila game terhubung ke server Salamdeha (mode Supabase).</p>
+          <p>
+            Halaman ini hanya bekerja bila game terhubung ke server Salamdeha
+            (mode Supabase).
+          </p>
         </div>
       </div>
     );
   }
-  return signedIn ? <Panel api={api} onSignOut={() => setSignedIn(false)} /> : <Login api={api} onSignedIn={() => setSignedIn(true)} />;
+  return signedIn ? (
+    <Panel api={api} onSignOut={() => setSignedIn(false)} />
+  ) : (
+    <Login api={api} onSignedIn={() => setSignedIn(true)} />
+  );
 }
 
 function Login({ api, onSignedIn }: { api: AdminApi; onSignedIn: () => void }) {
@@ -50,14 +70,26 @@ function Login({ api, onSignedIn }: { api: AdminApi; onSignedIn: () => void }) {
     <div className="admin">
       <form className="admin-card admin-login" onSubmit={submit}>
         <h1>Admin Salamdeha Quest</h1>
-        <p>Masuk dengan akun super admin salamdeha.org.</p>
+        <p>Masuk dengan akun guru atau admin salamdeha.org.</p>
         <label>
           Email
-          <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </label>
         <label>
           Kata sandi
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
         </label>
         {error && <p className="admin-err">{error}</p>}
         <button className="admin-btn primary" disabled={busy}>
@@ -70,6 +102,7 @@ function Login({ api, onSignedIn }: { api: AdminApi; onSignedIn: () => void }) {
 
 function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
   const [classes, setClasses] = useState<AdminClassRow[] | null>(null);
+  const [canManage, setCanManage] = useState(false);
   const [detail, setDetail] = useState<AdminClassDetail | null>(null);
   const [fresh, setFresh] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -78,7 +111,10 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
   const fail = useCallback(
     (e: unknown) => {
       setError(msg(e));
-      if (e instanceof AdminError && (e.code === "EXPIRED" || e.code === "FORBIDDEN")) {
+      if (
+        e instanceof AdminError &&
+        (e.code === "EXPIRED" || e.code === "FORBIDDEN")
+      ) {
         api.signOut();
         window.setTimeout(onSignOut, 2500);
       }
@@ -90,7 +126,9 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      setClasses(await api.classes());
+      const r = await api.classes();
+      setCanManage(r.canManageAccounts);
+      setClasses(r.classes);
     } catch (e) {
       fail(e);
     } finally {
@@ -130,19 +168,32 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
 
   const setCode = () =>
     run(async () => {
-      if (detail?.code && !window.confirm(`Ganti kode kelas ${detail.code}? Kartu lama tidak bisa dipakai untuk masuk lagi (siswa yang sudah masuk tetap masuk).`)) return;
+      if (
+        detail?.code &&
+        !window.confirm(
+          `Ganti kode kelas ${detail.code}? Kartu lama tidak bisa dipakai untuk masuk lagi (siswa yang sudah masuk tetap masuk).`,
+        )
+      )
+        return;
       await api.setClassCode(detail!.id);
     });
 
   const createMissing = () =>
     run(async () => {
       const made = await api.createPins(detail!.id, true);
-      setFresh((f) => ({ ...f, ...Object.fromEntries(made.map((m) => [m.student_id, m.pin])) }));
+      setFresh((f) => ({
+        ...f,
+        ...Object.fromEntries(made.map((m) => [m.student_id, m.pin])),
+      }));
     });
 
   const resetOne = (id: string, name: string, hasPin: boolean) =>
     run(async () => {
-      if (hasPin && !window.confirm(`Ganti PIN ${name}? PIN lama langsung tidak berlaku.`)) return;
+      if (
+        hasPin &&
+        !window.confirm(`Ganti PIN ${name}? PIN lama langsung tidak berlaku.`)
+      )
+        return;
       const pin = await api.resetPin(id);
       setFresh((f) => ({ ...f, [id]: pin }));
     });
@@ -152,7 +203,9 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
   return (
     <div className="admin">
       <header className="admin-head no-print">
-        <h1>Admin Salamdeha Quest</h1>
+        <h1>
+          {canManage ? "Admin Salamdeha Quest" : "Salamdeha Quest — Guru"}
+        </h1>
         <button
           className="admin-btn"
           onClick={() => {
@@ -168,32 +221,61 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
 
       {!detail && (
         <section className="admin-card no-print">
-          <h2>Akun siswa per kelas (tahun ajaran berjalan)</h2>
+          <h2>
+            {canManage
+              ? "Kelas SD (tahun ajaran berjalan)"
+              : "Kelas yang Anda ampu"}
+          </h2>
           <p className="admin-note">
-            Siswa masuk game dengan <b>kode kelas</b> → pilih nama → <b>PIN 4 digit</b>. Pilih kelas untuk membuat PIN dan <b>membuka ujian</b>; siswa
-            hanya melihat ujian yang sedang dibuka untuk kelasnya.
+            Siswa masuk game dengan <b>kode kelas</b> → pilih nama →{" "}
+            <b>PIN 4 digit</b>. Pilih kelas untuk{" "}
+            {canManage ? "membuat PIN dan " : ""}
+            <b>membuka ujian</b>; siswa hanya melihat ujian yang sedang dibuka
+            untuk kelasnya.
           </p>
           {!classes && busy && <p>Memuat…</p>}
           <div className="admin-classes">
             {classes?.map((c) => (
-              <button key={c.id} className="admin-class" onClick={() => openClass(c.id)} disabled={busy}>
+              <button
+                key={c.id}
+                className="admin-class"
+                onClick={() => openClass(c.id)}
+                disabled={busy}
+              >
                 <b>{c.name}</b>
                 <span>{c.students} siswa aktif</span>
-                <span className={c.with_pin === c.students && c.students > 0 ? "ok" : ""}>
+                <span
+                  className={
+                    c.with_pin === c.students && c.students > 0 ? "ok" : ""
+                  }
+                >
                   PIN: {c.with_pin}/{c.students}
                 </span>
                 <span>{c.code ? `Kode: ${c.code}` : "Belum ada kode"}</span>
               </button>
             ))}
           </div>
-          {classes && !classes.length && <p>Tidak ada kelas SD pada tahun ajaran berjalan.</p>}
+          {classes && !classes.length && (
+            <p>
+              {canManage
+                ? "Tidak ada kelas SD pada tahun ajaran berjalan."
+                : "Akun ini belum tercatat mengampu kelas SD. Minta admin menambahkan kelas Anda di data guru salamdeha.org."}
+            </p>
+          )}
         </section>
       )}
 
       {detail && (
         <>
           <section className="admin-card no-print">
-            <button className="admin-link" onClick={() => (setDetail(null), setFresh({}), void loadClasses())}>
+            <button
+              className="admin-link"
+              onClick={() => (
+                setDetail(null),
+                setFresh({}),
+                void loadClasses()
+              )}
+            >
               ← Semua kelas
             </button>
             <h2>{detail.name}</h2>
@@ -203,58 +285,102 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
             api={api}
             classId={detail.id}
             className={detail.name}
-            grade={classes?.find((c) => c.id === detail.id)?.level ?? (Number(detail.name.match(/\d+/)?.[0]) || 0)}
+            grade={
+              classes?.find((c) => c.id === detail.id)?.level ??
+              (Number(detail.name.match(/\d+/)?.[0]) || 0)
+            }
             ready={!!detail.code && detail.students.some((s) => s.has_pin)}
             onError={fail}
           />
 
           <section className="admin-card no-print">
             <h2>Akun siswa</h2>
-            <div className="admin-code">
-              <span>Kode kelas</span>
-              <b>{detail.code ?? "—"}</b>
-              <button className="admin-btn" onClick={setCode} disabled={busy}>
-                {detail.code ? "Ganti kode" : "Buat kode kelas"}
-              </button>
-            </div>
+            {!canManage && (
+              <p className="admin-note">
+                Kode kelas: <b>{detail.code ?? "belum ada"}</b>. Membuat atau
+                mengganti PIN dan kode kelas dilakukan oleh admin.
+              </p>
+            )}
+            {canManage && (
+              <>
+                <div className="admin-code">
+                  <span>Kode kelas</span>
+                  <b>{detail.code ?? "—"}</b>
+                  <button
+                    className="admin-btn"
+                    onClick={setCode}
+                    disabled={busy}
+                  >
+                    {detail.code ? "Ganti kode" : "Buat kode kelas"}
+                  </button>
+                </div>
 
-            <div className="admin-actions">
-              <button className="admin-btn primary" onClick={createMissing} disabled={busy || detail.students.every((s) => s.has_pin)}>
-                Buat PIN untuk yang belum punya ({detail.students.filter((s) => !s.has_pin).length})
-              </button>
-              <button className="admin-btn" onClick={() => window.print()} disabled={!freshList.length || !detail.code}>
-                🖨️ Cetak kartu ({freshList.length})
-              </button>
-            </div>
-            <p className="admin-note">
-              PIN hanya terlihat sekali, tepat setelah dibuat. Cetak kartunya sebelum meninggalkan halaman ini. PIN yang lupa cukup diganti.
-            </p>
+                <div className="admin-actions">
+                  <button
+                    className="admin-btn primary"
+                    onClick={createMissing}
+                    disabled={busy || detail.students.every((s) => s.has_pin)}
+                  >
+                    Buat PIN untuk yang belum punya (
+                    {detail.students.filter((s) => !s.has_pin).length})
+                  </button>
+                  <button
+                    className="admin-btn"
+                    onClick={() => window.print()}
+                    disabled={!freshList.length || !detail.code}
+                  >
+                    🖨️ Cetak kartu ({freshList.length})
+                  </button>
+                </div>
+                <p className="admin-note">
+                  PIN hanya terlihat sekali, tepat setelah dibuat. Cetak
+                  kartunya sebelum meninggalkan halaman ini. PIN yang lupa cukup
+                  diganti.
+                </p>
+              </>
+            )}
 
             <table className="admin-table">
               <thead>
                 <tr>
                   <th>Nama</th>
                   <th>PIN</th>
-                  <th>PIN baru</th>
-                  <th />
+                  {canManage && <th>PIN baru</th>}
+                  {canManage && <th />}
                 </tr>
               </thead>
               <tbody>
                 {detail.students.map((s) => (
                   <tr key={s.id}>
                     <td>{s.name}</td>
-                    <td>{s.locked ? "🔒 terkunci 10 mnt" : s.has_pin ? "✔ sudah" : "— belum"}</td>
-                    <td className="pin-cell">{fresh[s.id] ?? ""}</td>
                     <td>
-                      <button className="admin-btn small" onClick={() => resetOne(s.id, s.name, s.has_pin)} disabled={busy}>
-                        {s.has_pin ? "Ganti PIN" : "Buat PIN"}
-                      </button>
+                      {s.locked
+                        ? "🔒 terkunci 10 mnt"
+                        : s.has_pin
+                          ? "✔ sudah"
+                          : "— belum"}
                     </td>
+                    {canManage && (
+                      <td className="pin-cell">{fresh[s.id] ?? ""}</td>
+                    )}
+                    {canManage && (
+                      <td>
+                        <button
+                          className="admin-btn small"
+                          onClick={() => resetOne(s.id, s.name, s.has_pin)}
+                          disabled={busy}
+                        >
+                          {s.has_pin ? "Ganti PIN" : "Buat PIN"}
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!detail.students.length && <p>Belum ada siswa aktif di kelas ini.</p>}
+            {!detail.students.length && (
+              <p>Belum ada siswa aktif di kelas ini.</p>
+            )}
           </section>
 
           {/* Kartu login untuk dicetak (hanya PIN yang baru dibuat) */}
@@ -276,7 +402,9 @@ function Panel({ api, onSignOut }: { api: AdminApi; onSignOut: () => void }) {
                   <span>PIN</span>
                   <b className="lc-big">{fresh[s.id]}</b>
                 </div>
-                <div className="lc-note">Simpan kartu ini. Jangan beritahu PIN ke teman.</div>
+                <div className="lc-note">
+                  Simpan kartu ini. Jangan beritahu PIN ke teman.
+                </div>
               </div>
             ))}
           </section>
@@ -301,11 +429,23 @@ const DURATIONS: Array<{ minutes: number; label: string }> = [
 const jam = (iso: string) => {
   const d = new Date(iso);
   const sameDay = d.toDateString() === new Date().toDateString();
-  return d.toLocaleString("id-ID", sameDay ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString(
+    "id-ID",
+    sameDay
+      ? { hour: "2-digit", minute: "2-digit" }
+      : {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        },
+  );
 };
 const sisa = (iso: string, now: number) => {
   const m = Math.max(0, Math.round((new Date(iso).getTime() - now) / 60000));
-  if (m >= 60 * 24) return `${Math.floor(m / 1440)} hari ${Math.floor((m % 1440) / 60)} jam`;
+  if (m >= 60 * 24)
+    return `${Math.floor(m / 1440)} hari ${Math.floor((m % 1440) / 60)} jam`;
   if (m >= 60) return `${Math.floor(m / 60)} jam ${m % 60} mnt`;
   return `${m} mnt`;
 };
@@ -336,10 +476,15 @@ function ExamSection({
 
   const load = useCallback(async () => {
     try {
-      const [p, r] = await Promise.all([api.packagesForGrade(grade), api.rooms(classId)]);
+      const [p, r] = await Promise.all([
+        api.packagesForGrade(grade),
+        api.rooms(classId),
+      ]);
       setPackages(p);
       setRooms(r);
-      setPkg((cur) => (cur && p.some((x) => x.id === cur) ? cur : (p[0]?.id ?? "")));
+      setPkg((cur) =>
+        cur && p.some((x) => x.id === cur) ? cur : (p[0]?.id ?? ""),
+      );
       setNow(Date.now());
     } catch (e) {
       onError(e);
@@ -352,8 +497,10 @@ function ExamSection({
     return () => window.clearInterval(t);
   }, [load]);
 
-  const title = (id: string) => packages?.find((p) => p.id === id)?.subject_label ?? id;
-  const isActive = (r: AdminRoom) => r.status === "open" && new Date(r.closes_at).getTime() > now;
+  const title = (id: string) =>
+    packages?.find((p) => p.id === id)?.subject_label ?? id;
+  const isActive = (r: AdminRoom) =>
+    r.status === "open" && new Date(r.closes_at).getTime() > now;
   const active = rooms?.filter(isActive) ?? [];
   const past = rooms?.filter((r) => !isActive(r)) ?? [];
   const already = active.some((r) => r.package_id === pkg);
@@ -374,8 +521,15 @@ function ExamSection({
 
   const open = () =>
     act(async () => {
-      const d = DURATIONS.find((x) => x.minutes === minutes)?.label ?? `${minutes} menit`;
-      if (!window.confirm(`Buka ujian ${title(pkg)} untuk ${className} selama ${d}?\nSiswa bisa langsung mengerjakan setelah masuk ke game.`)) return;
+      const d =
+        DURATIONS.find((x) => x.minutes === minutes)?.label ??
+        `${minutes} menit`;
+      if (
+        !window.confirm(
+          `Buka ujian ${title(pkg)} untuk ${className} selama ${d}?\nSiswa bisa langsung mengerjakan setelah masuk ke game.`,
+        )
+      )
+        return;
       const r = await api.openRoom(pkg, classId, minutes);
       return `✔ Ujian ${title(pkg)} dibuka sampai ${jam(r.closes_at)}.`;
     });
@@ -388,7 +542,12 @@ function ExamSection({
 
   const close = (r: AdminRoom) =>
     act(async () => {
-      if (!window.confirm(`Tutup ujian ${title(r.package_id)} sekarang?\nSiswa yang belum selesai tidak bisa melanjutkan (jawaban yang sudah masuk tetap tersimpan).`)) return;
+      if (
+        !window.confirm(
+          `Tutup ujian ${title(r.package_id)} sekarang?\nSiswa yang belum selesai tidak bisa melanjutkan (jawaban yang sudah masuk tetap tersimpan).`,
+        )
+      )
+        return;
       await api.closeRoom(r.id);
       return `Ujian ${title(r.package_id)} ditutup.`;
     });
@@ -396,15 +555,26 @@ function ExamSection({
   return (
     <section className="admin-card no-print">
       <h2>Ujian</h2>
-      {!ready && <p className="admin-err">Kelas ini belum punya kode kelas atau PIN siswa, jadi siswa belum bisa masuk game. Buat dulu di bagian Akun siswa.</p>}
+      {!ready && (
+        <p className="admin-err">
+          Kelas ini belum punya kode kelas atau PIN siswa, jadi siswa belum bisa
+          masuk game. Buat dulu di bagian Akun siswa.
+        </p>
+      )}
 
       {packages && !packages.length ? (
-        <p className="admin-note">Belum ada paket ujian terbit untuk kelas {grade}.</p>
+        <p className="admin-note">
+          Belum ada paket ujian terbit untuk kelas {grade}.
+        </p>
       ) : (
         <div className="admin-open">
           <label>
             Mapel
-            <select value={pkg} onChange={(e) => setPkg(e.target.value)} disabled={busy || !packages}>
+            <select
+              value={pkg}
+              onChange={(e) => setPkg(e.target.value)}
+              disabled={busy || !packages}
+            >
               {packages?.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.subject_label}
@@ -414,7 +584,11 @@ function ExamSection({
           </label>
           <label>
             Dibuka selama
-            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} disabled={busy}>
+            <select
+              value={minutes}
+              onChange={(e) => setMinutes(Number(e.target.value))}
+              disabled={busy}
+            >
               {DURATIONS.map((d) => (
                 <option key={d.minutes} value={d.minutes}>
                   {d.label}
@@ -422,13 +596,18 @@ function ExamSection({
               ))}
             </select>
           </label>
-          <button className="admin-btn primary" onClick={open} disabled={busy || !pkg || already}>
+          <button
+            className="admin-btn primary"
+            onClick={open}
+            disabled={busy || !pkg || already}
+          >
             {already ? "Sedang dibuka" : "Buka ujian"}
           </button>
         </div>
       )}
       <p className="admin-note">
-        Ujian langsung dibuka dan otomatis tertutup saat waktunya habis. Jawaban yang masuk sampai 5 menit setelahnya masih diterima. Nilai otomatis
+        Ujian langsung dibuka dan otomatis tertutup saat waktunya habis. Jawaban
+        yang masuk sampai 5 menit setelahnya masih diterima. Nilai otomatis
         tercatat di Penilaian Sumatif salamdeha.org.
       </p>
       {notice && <p className="admin-ok">{notice}</p>}
@@ -444,17 +623,32 @@ function ExamSection({
                   sampai {jam(r.closes_at)} · sisa {sisa(r.closes_at, now)}
                 </span>
                 <span>
-                  {r.started} mulai · {r.finished} selesai{r.avg !== null ? ` · rata-rata ${String(r.avg).replace(".", ",")}` : ""}
+                  {r.started} mulai · {r.finished} selesai
+                  {r.avg !== null
+                    ? ` · rata-rata ${String(r.avg).replace(".", ",")}`
+                    : ""}
                 </span>
               </div>
               <div className="admin-room-actions">
-                <button className="admin-btn small" onClick={() => extend(r, 15)} disabled={busy}>
+                <button
+                  className="admin-btn small"
+                  onClick={() => extend(r, 15)}
+                  disabled={busy}
+                >
                   +15 mnt
                 </button>
-                <button className="admin-btn small" onClick={() => extend(r, 60)} disabled={busy}>
+                <button
+                  className="admin-btn small"
+                  onClick={() => extend(r, 60)}
+                  disabled={busy}
+                >
                   +1 jam
                 </button>
-                <button className="admin-btn small danger" onClick={() => close(r)} disabled={busy}>
+                <button
+                  className="admin-btn small danger"
+                  onClick={() => close(r)}
+                  disabled={busy}
+                >
                   Tutup
                 </button>
               </div>
@@ -471,15 +665,25 @@ function ExamSection({
               <div>
                 <b>{title(r.package_id)}</b>
                 <span>
-                  {jam(r.opens_at)} – {jam(r.closes_at)} · {r.status === "closed" ? "ditutup" : "waktu habis"}
+                  {jam(r.opens_at)} – {jam(r.closes_at)} ·{" "}
+                  {r.status === "closed" ? "ditutup" : "waktu habis"}
                 </span>
                 <span>
-                  {r.finished} selesai{r.started > r.finished ? ` · ${r.started - r.finished} tidak selesai` : ""}
-                  {r.avg !== null ? ` · rata-rata ${String(r.avg).replace(".", ",")}` : ""}
+                  {r.finished} selesai
+                  {r.started > r.finished
+                    ? ` · ${r.started - r.finished} tidak selesai`
+                    : ""}
+                  {r.avg !== null
+                    ? ` · rata-rata ${String(r.avg).replace(".", ",")}`
+                    : ""}
                 </span>
               </div>
               <div className="admin-room-actions">
-                <button className="admin-btn small" onClick={() => extend(r, 30)} disabled={busy}>
+                <button
+                  className="admin-btn small"
+                  onClick={() => extend(r, 30)}
+                  disabled={busy}
+                >
                   Buka lagi 30 mnt
                 </button>
               </div>
