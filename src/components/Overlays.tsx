@@ -287,8 +287,12 @@ export function Hud(props: {
   save: SaveStatus;
   pending: number;
   onMap: () => void;
+  /** Sisa waktu ujian, null bila tanpa batas. */
+  timeLeft?: string | null;
+  /** true bila sisa waktu ≤ 5 menit. */
+  timeLow?: boolean;
 }) {
-  const { title, objective, step, steps, xp, collect, save, pending, onMap } = props;
+  const { title, objective, step, steps, xp, collect, save, pending, onMap, timeLeft, timeLow } = props;
   const saveText = save === "retrying" ? "Koneksi bermasalah, mencoba lagi…" : save === "saving" || pending ? "Menyimpan jawaban…" : "Jawaban tersimpan";
   return (
     <div className="hud">
@@ -308,6 +312,7 @@ export function Hud(props: {
           </button>
           <div className="hud-xp">⭐ {xp} XP</div>
         </div>
+        {timeLeft && <div className={`hud-time ${timeLow ? "low" : ""}`}>⏰ {timeLeft}</div>}
         <div className={`hud-save save-${save === "retrying" ? "bad" : save === "saving" || pending ? "busy" : "ok"}`}>{saveText}</div>
       </div>
     </div>
@@ -328,7 +333,9 @@ export function ResultPanel(props: { result: ExamResult; xp: number; title: stri
         <Confetti />
         <div className="result-badge">🏆</div>
         <h2>{title} Selesai!</h2>
-        <p className="result-sub">{studentName ? `${studentName} · ` : ""}Ketiga level sudah kamu selesaikan</p>
+        <p className="result-sub">{studentName ? `${studentName} · ` : ""}
+          {result.answered >= result.total ? "Semua tantangan sudah kamu jawab" : `Kamu menjawab ${result.answered} dari ${result.total} tantangan`}
+        </p>
         <div className="result-grid">
           <div className="result-card">
             <div className="result-num">{result.score}</div>

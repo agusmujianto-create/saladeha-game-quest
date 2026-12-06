@@ -51,6 +51,18 @@ function loadSaved(): Saved | null {
   }
 }
 
+/** Sisa waktu yang ramah anak: "1 hari 3 jam", "1:05:09", "12:05". */
+export function formatLeft(ms: number): string {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(t / 86400);
+  const h = Math.floor((t % 86400) / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = t % 60;
+  if (d > 0) return `${d} hari ${h} jam`;
+  const mmss = `${String(m).padStart(h ? 2 : 1, "0")}:${String(sec).padStart(2, "0")}`;
+  return h ? `${h}:${mmss}` : mmss;
+}
+
 const isTouch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
 const withRetry = async <T,>(fn: () => Promise<T>, tries = 4): Promise<T> => {
@@ -86,6 +98,11 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [dev, setDev] = useState<{ adapter: LocalDevExamAdapter; packages: PackageDef[] } | null>(null);
   const [studentName, setStudentName] = useState<string | null>(null);
+  /** Batas waktu ruang ujian (ms epoch) untuk ujian sungguhan; null = tanpa batas. */
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [timeUp, setTimeUp] = useState(false);
+  const autoSubmitting = useRef(false);
 
   // Mode dev: muat paket & adapter lokal. Cabang ini dihapus saat build mode supabase.
   useEffect(() => {
@@ -138,6 +155,9 @@ export default function App() {
     setStudentName(j.student.name);
     setProgress(j.progress);
     setActive({ pkg: j.pkg, session: j.session, queue: queueFor(j.session, remote!), adapter: remote!, practice: false });
+    setDeadline(j.session.closes_at ? new Date(j.session.closes_at).getTime() : null);
+    setTimeUp(false);
+    autoSubmitting.current = false;
     if (j.session.status === "graded" && j.result) {
       setResults({ [j.pkg.package_id]: j.result });
       setScreen("result");
@@ -212,6 +232,7 @@ export default function App() {
 
   const submitExam = async () => {
     if (!active) return;
+    setDeadline(null);
     const adapter = active.adapter;
     setScreen("submitting");
     await active.queue.drain();
@@ -224,6 +245,46 @@ export default function App() {
     sound.play("complete");
     setScreen("result");
   };
+
+  // Hitung mundur ujian sungguhan; saat waktu habis jawaban dikumpulkan otomatis.
+  const timed = !!remote && !!active && !active.practice && deadline !== null && (screen === "levels" || screen === "intro" || screen === "play");
+  useEffect(() => {
+    if (!timed) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [timed]);
+  // Guru bisa menambah waktu / menutup ujian: perbarui batas waktu dari server tiap menit.
+  useEffect(() => {
+    if (!timed || !remote) return;
+    const id = window.setInterval(() => {
+      void remote
+        .deadline()
+        .then((d) => (d.status === "graded" ? setDeadline(0) : setDeadline(new Date(d.closes_at).getTime())))
+        .catch(() => undefined);
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [timed]);
+  useEffect(() => {
+    if (!timed || deadline === null || now < deadline || autoSubmitting.current || !remote) return;
+    autoSubmitting.current = true;
+    // Pastikan dulu ke server: mungkin guru baru saja menambah waktu.
+    void remote
+      .deadline()
+      .catch(() => null)
+      .then((d) => {
+        const fresh = d && d.status !== "graded" ? new Date(d.closes_at).getTime() : 0;
+        if (fresh > Date.now() + 5000) {
+          autoSubmitting.current = false;
+          setDeadline(fresh);
+          return;
+        }
+        setTimeUp(true);
+        void submitExam();
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timed, now, deadline]);
+  const timeLeft = timed && deadline ? formatLeft(deadline - now) : null;
+  const timeLow = timed && deadline !== null && deadline - now <= 5 * 60_000;
 
   const onProgress = useCallback((key: string, s: QuestState) => setProgress((p) => ({ ...p, [key]: s })), []);
 
@@ -373,6 +434,7 @@ export default function App() {
           setScreen(progress[progressKey(pkg.package_id, lv)] ? "play" : "intro");
         }}
         onSubmit={submitExam}
+        timeLeft={timeLeft}
         onBack={active.practice ? () => setScreen("practice") : remote ? undefined : () => setScreen("exams")}
       />
     );
@@ -437,6 +499,8 @@ export default function App() {
         checker={active.practice ? (qid, value) => practice.check(pkg.package_id, qid, { selected: value }) : undefined}
         onProgress={(s) => onProgress(key, s)}
         onExit={() => setScreen("levels")}
+        timeLeft={timeLeft}
+        timeLow={timeLow}
       />
     );
   }
@@ -445,6 +509,7 @@ export default function App() {
     return (
       <div className="screen">
         <div className="panel">
+          {timeUp && <h2>⏰ Waktu habis!</h2>}
           <h2>Mengumpulkan jawaban…</h2>
           <p>Menunggu server memeriksa dan menghitung nilai. Jangan tutup halaman.</p>
           <div className="spinner" />
@@ -458,6 +523,7 @@ export default function App() {
     const xp = pkg.levels.reduce((n, l) => n + (progress[progressKey(pkg.package_id, l.level)]?.xp ?? 0), 0);
     return (
       <div className="screen">
+        {timeUp && <p className="map-timer">⏰ Waktu ujian habis, jawabanmu sudah dikumpulkan otomatis.</p>}
         <ResultPanel
           result={result}
           xp={xp}
@@ -500,8 +566,10 @@ function Play(props: {
   checker?: (questionId: string, value: string | string[]) => Feedback;
   onProgress: (s: QuestState) => void;
   onExit: () => void;
+  timeLeft?: string | null;
+  timeLow?: boolean;
 }) {
-  const { pkg, level, quest, look, session, queue, initial, checker, onProgress, onExit } = props;
+  const { pkg, level, quest, look, session, queue, initial, checker, onProgress, onExit, timeLeft, timeLow } = props;
   const profile = gradeProfile(pkg.grade);
   const ctx = useMemo<GameContext>(() => {
     const stick: VirtualStick = { x: 0, y: 0 };
@@ -612,6 +680,8 @@ function Play(props: {
         save={queue.status}
         pending={queue.pending}
         onMap={onExit}
+        timeLeft={timeLeft}
+        timeLow={timeLow}
       />
       {(hearts || hasPuzzles) && !done && (
         <div className="play-tools">

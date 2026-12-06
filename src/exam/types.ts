@@ -42,6 +42,8 @@ export interface ExamSession {
   questions: PublicQuestion[];
   /** Jawaban yang sudah dikonfirmasi tersimpan (untuk pemulihan sesi). */
   saved_answers: Record<string, AnswerPayload>;
+  /** Batas waktu ruang ujian (ISO). Saat lewat, jawaban dikumpulkan otomatis. Tidak ada di mode dev/latihan. */
+  closes_at?: string;
 }
 
 export interface LevelBreakdown {

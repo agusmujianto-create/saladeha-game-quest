@@ -106,8 +106,10 @@ export function LevelMap(props: {
   onEnter: (level: Level) => void;
   onSubmit: () => void;
   onBack?: () => void;
+  /** Sisa waktu ujian (mis. "12:05"), null bila tanpa batas waktu. */
+  timeLeft?: string | null;
 }) {
-  const { pkg, look, progress, queue, onEnter, onSubmit, onBack } = props;
+  const { pkg, look, progress, queue, onEnter, onSubmit, onBack, timeLeft } = props;
   const [, force] = useState(0);
   useEffect(() => queue.subscribe(() => force((n) => n + 1)), [queue]);
   const [confirm, setConfirm] = useState(false);
@@ -170,11 +172,12 @@ export function LevelMap(props: {
               ← Daftar Ujian
             </button>
           )}
-          <button className="btn-primary map-submit" disabled={!allDone} onClick={() => setConfirm(true)}>
+          <button className="btn-primary map-submit" onClick={() => setConfirm(true)}>
             📨 Kumpulkan Jawaban
           </button>
         </div>
-        {!allDone && <p className="map-hint">Selesaikan ketiga level untuk mengumpulkan jawaban.</p>}
+        {timeLeft && <p className="map-timer">⏰ Sisa waktu {timeLeft} · jawaban dikumpulkan otomatis saat waktu habis</p>}
+        {!allDone && <p className="map-hint">Kamu boleh mengumpulkan kapan saja. Soal yang belum dijawab dihitung salah.</p>}
       </div>
 
       {confirm && (
@@ -182,7 +185,8 @@ export function LevelMap(props: {
           <div className="panel">
             <h2>Kumpulkan jawaban?</h2>
             <p>
-              Kamu sudah menjawab {answered} dari {total} tantangan. Setelah dikumpulkan, jawaban tidak bisa diubah lagi.
+              Kamu sudah menjawab {answered} dari {total} tantangan.
+              {answered < total && ` ${total - answered} soal yang belum dijawab akan dihitung salah.`} Setelah dikumpulkan, jawaban tidak bisa diubah lagi.
             </p>
             <button className="btn-primary" onClick={onSubmit}>
               Ya, Kumpulkan

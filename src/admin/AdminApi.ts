@@ -142,6 +142,8 @@ export class AdminApi {
 
   /** Ruang ujian kelas ini (terbaru dulu) + ringkasan sesi siswanya. */
   async rooms(classId: string): Promise<AdminRoom[]> {
+    // Kumpulkan jawaban siswa yang waktunya habis tapi belum menekan "Kumpulkan" (SQL 005; diabaikan bila belum ada).
+    await this.rpc<number>("quest_collect_expired").catch(() => undefined);
     const rooms = await this.rest<Omit<AdminRoom, "started" | "finished" | "avg">[]>(
       `quest_rooms?class_id=eq.${classId}&select=id,code,package_id,status,opens_at,closes_at,created_at&order=created_at.desc&limit=30`,
     );

@@ -187,7 +187,7 @@ export class SupabaseExamAdapter implements ExamAdapter {
     const pkg = { ...p.package, questions: p.questions } as PackageDef;
     this.joined = {
       pkg,
-      session: { session_id: p.session_id, package_id: pkg.package_id, status: p.status, questions: p.questions, saved_answers: p.saved_answers ?? {} },
+      session: { session_id: p.session_id, package_id: pkg.package_id, status: p.status, questions: p.questions, saved_answers: p.saved_answers ?? {}, closes_at: p.closes_at },
       student: p.student,
       progress: p.progress ?? {},
       result: p.result,
@@ -254,6 +254,12 @@ export class SupabaseExamAdapter implements ExamAdapter {
 
   finalize(): Promise<ExamResult> {
     return this.rpc<ExamResult>("quest_finalize", { p_token: this.token });
+  }
+
+  /** Batas waktu terbaru dari server (guru bisa menambah waktu atau menutup ujian lebih awal). */
+  async deadline(): Promise<{ closes_at: string; status: string }> {
+    const p = await this.rpc<JoinPayload>("quest_resume", { p_token: this.token });
+    return { closes_at: p.closes_at, status: p.status };
   }
 
   saveProgress(progress: Record<string, QuestState>) {
