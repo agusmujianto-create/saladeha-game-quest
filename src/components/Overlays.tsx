@@ -6,6 +6,7 @@ import type { SaveStatus } from "../exam/AnswerQueue";
 import { LEVEL_INFO } from "../content/catalog";
 import { sound } from "../audio/sound";
 import { Rich, hasArabic, splitArabic } from "./Rich";
+import { PuzzlePanel } from "./PuzzlePanel";
 
 // ---------- suara (kelas bawah) ----------
 
@@ -113,7 +114,15 @@ const TYPE_HINT: Partial<Record<PublicQuestion["question_type"], string>> = {
   ordering: "Gunakan tombol ▲ ▼ untuk menyusun urutan dari atas ke bawah.",
 };
 
-export function QuestionPanel(props: {
+/** Soal logika bergambar (ABK) memakai panel sendiri; selain itu panel teks biasa. */
+export function QuestionPanel(props: QuestionPanelProps) {
+  if (props.q.question_type === "puzzle" && props.q.puzzle) {
+    return <PuzzlePanel q={props.q} index={props.index} total={props.total} onSubmit={props.onSubmit} />;
+  }
+  return <TextQuestionPanel {...props} />;
+}
+
+type QuestionPanelProps = {
   q: PublicQuestion;
   index: number;
   total: number;
@@ -122,7 +131,9 @@ export function QuestionPanel(props: {
   autoRead: boolean;
   large: boolean;
   onSubmit: (value: string | string[]) => void;
-}) {
+};
+
+function TextQuestionPanel(props: QuestionPanelProps) {
   const { q, index, total, subjectLabel, levelLabel, autoRead, large, onSubmit } = props;
   const type = q.question_type;
   const isImage = type === "image_choice";
@@ -442,6 +453,10 @@ export function MuteButton() {
 // ---------- umpan balik latihan ----------
 
 export function FeedbackPanel({ fb, onNext }: { fb: { correct: boolean; answerLabel: string; explain: string }; onNext: () => void }) {
+  // Soal logika bergambar (tanpa pembahasan tertulis): umpan balik besar + suara, tanpa teks.
+  if (!fb.explain && !fb.answerLabel) {
+    return <PuzzleFeedback ok={fb.correct} onNext={onNext} />;
+  }
   return (
     <div className="modal-wrap">
       <div className={`feedback ${fb.correct ? "fb-ok" : "fb-no"}`}>
@@ -458,6 +473,22 @@ export function FeedbackPanel({ fb, onNext }: { fb: { correct: boolean; answerLa
         </p>
         <button className="btn-primary" onClick={onNext} autoFocus>
           Lanjut
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PuzzleFeedback({ ok, onNext }: { ok: boolean; onNext: () => void }) {
+  useEffect(() => {
+    speak(ok ? "Hebat! Kamu benar!" : "Ayo, coba lagi nanti ya. Semangat!");
+  }, [ok]);
+  return (
+    <div className="modal-wrap">
+      <div className={`feedback pz-feedback ${ok ? "fb-ok" : "fb-no"}`}>
+        <div className="pz-big">{ok ? "🌟" : "💪"}</div>
+        <button className="btn-primary puzzle-ok" onClick={onNext} autoFocus aria-label="Lanjut">
+          ▶
         </button>
       </div>
     </div>

@@ -1,0 +1,278 @@
+{
+  "package_id": "lat-abk-logika",
+  "title": "Latihan Logika Bergambar (ABK)",
+  "grade": 1,
+  "subject": "logika-abk",
+  "subject_label": "Logika (tanpa membaca)",
+  "duration_minutes": 30,
+  "review_status": "Bermain dengan gambar dan suara, tanpa perlu membaca: memasangkan, menyusun, pola, mengelompokkan.",
+  "scoring_config": {
+    "weights": {
+      "mudah": 40,
+      "menengah": 30,
+      "hots": 20,
+      "proses": 10
+    }
+  },
+  "levels": [
+    {
+      "level": "mudah",
+      "quest": "village-kegiatan"
+    },
+    {
+      "level": "menengah",
+      "quest": "forest-buah"
+    },
+    {
+      "level": "hots",
+      "quest": "valley-hikmah"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lat-abk-logika-01",
+      "level": "mudah",
+      "competency": "Memasangkan",
+      "question_type": "puzzle",
+      "question_text": "Pasangkan hewan dengan makanannya.",
+      "options": [],
+      "puzzle": {
+        "kind": "match",
+        "left": [
+          "🐶",
+          "🐱",
+          "🐰"
+        ],
+        "right": [
+          "🥕",
+          "🦴",
+          "🥛"
+        ],
+        "say": "Pasangkan hewan dengan makanannya."
+      },
+      "correct": [
+        "0-1",
+        "1-2",
+        "2-0"
+      ],
+      "explain": ""
+    },
+    {
+      "id": "lat-abk-logika-02",
+      "level": "mudah",
+      "competency": "Menyusun urutan",
+      "question_type": "puzzle",
+      "question_text": "Urutkan dari yang paling kecil ke yang paling besar.",
+      "options": [],
+      "puzzle": {
+        "kind": "order",
+        "items": [
+          "🐘",
+          "🐜",
+          "🐱"
+        ],
+        "say": "Urutkan dari yang paling kecil ke yang paling besar."
+      },
+      "correct": [
+        "1",
+        "2",
+        "0"
+      ],
+      "explain": ""
+    },
+    {
+      "id": "lat-abk-logika-03",
+      "level": "mudah",
+      "competency": "Melanjutkan pola",
+      "question_type": "puzzle",
+      "question_text": "Gambar apa yang melengkapi pola?",
+      "options": [],
+      "puzzle": {
+        "kind": "pattern",
+        "sequence": [
+          "🔴",
+          "🔵",
+          "🔴",
+          "🔵",
+          "🔴"
+        ],
+        "choices": [
+          "🔴",
+          "🔵",
+          "🟢"
+        ],
+        "say": "Gambar apa yang melengkapi pola?"
+      },
+      "correct": [
+        "1"
+      ],
+      "explain": ""
+    },
+    {
+      "id": "lat-abk-logika-04",
+      "level": "menengah",
+      "competency": "Mengelompokkan",
+      "question_type": "puzzle",
+      "question_text": "Pisahkan buah dan sayur.",
+      "options": [],
+      "puzzle": {
+        "kind": "group",
+        "items": [
+          "🍌",
+          "🥦",
+          "🍇",
+          "🥕"
+        ],
+        "baskets": [
+          "🍎",
+          "🥬"
+        ],
+        "say": "Pisahkan buah dan sayur."
+      },
+      "correct": [
+        "0:0",
+        "1:1",
+        "2:0",
+        "3:1"
+      ],
+      "explain": ""
+    },
+    {
+      "id": "lat-abk-logika-05",
+      "level": "menengah",
+      "competency": "Menyusun urutan",
+      "question_type": "puzzle",
+      "question_text": "Urutkan angka dari satu sampai empat.",
+      "options": [],
+      "puzzle": {
+        "kind": "order",
+        "items": [
+          "3️⃣",
+          "1️⃣",
+          "4️⃣",
+          "2️⃣"
+        ],
+        "say": "Urutkan angka dari satu sampai empat."
+      },
+      "correct": [
+        "1",
+        "3",
+        "0",
+        "2"
+      ],
+      "explain": ""
+    },
+    {
+      "id": "lat-abk-logika-06",
+      "level": "menengah",
+      "competency": "Memasangkan",
+      "question_type": "puzzle",
+      "question_text": "Pasangkan benda dengan kegunaannya.",
+      "options": [],
+      "puzzle": {
+        "kind": "match",
+        "left": [
+          "🪥",
+          "🧼",
+          "🛏️"
+        ],
+        "right": [
+          "😴",
+          "😁",
+          "🙌"
+        ],
+        "say": "Pasangkan benda dengan kegunaannya."
+      },
+      "correct": [
+        "0-1",
+        "1-2",
+        "2-0"
+      ],
+      "explain": ""
+    },
+    {
+      "id": "lat-abk-logika-07",
+      "level": "hots",
+      "competency": "Melanjutkan pola",
+      "question_type": "puzzle",
+      "question_text": "Gambar apa yang melengkapi pola?",
+      "options": [],
+      "puzzle": {
+        "kind": "pattern",
+        "sequence": [
+          "🌙",
+          "⭐",
+          "⭐",
+          "🌙",
+          "⭐",
+          "⭐",
+          "🌙"
+        ],
+        "choices": [
+          "🌙",
+          "⭐",
+          "☀️"
+        ],
+        "say": "Gambar apa yang melengkapi pola?"
+      },
+      "correct": [
+        "1"
+      ],
+      "explain": ""
+    },
+    {
+      "id": "lat-abk-logika-08",
+      "level": "hots",
+      "competency": "Menyusun urutan",
+      "question_type": "puzzle",
+      "question_text": "Urutkan kegiatan pagi hari.",
+      "options": [],
+      "puzzle": {
+        "kind": "order",
+        "items": [
+          "🍚",
+          "🎒",
+          "🛏️",
+          "🪥"
+        ],
+        "say": "Urutkan kegiatan pagi hari."
+      },
+      "correct": [
+        "2",
+        "3",
+        "0",
+        "1"
+      ],
+      "explain": ""
+    },
+    {
+      "id": "lat-abk-logika-09",
+      "level": "hots",
+      "competency": "Mengelompokkan",
+      "question_type": "puzzle",
+      "question_text": "Buang sampah ke tempat yang benar.",
+      "options": [],
+      "puzzle": {
+        "kind": "group",
+        "items": [
+          "🍌",
+          "🥤",
+          "🍃",
+          "🛍️"
+        ],
+        "baskets": [
+          "🌱",
+          "♻️"
+        ],
+        "say": "Buang sampah ke tempat yang benar."
+      },
+      "correct": [
+        "0:0",
+        "1:1",
+        "2:0",
+        "3:1"
+      ],
+      "explain": ""
+    }
+  ]
+}

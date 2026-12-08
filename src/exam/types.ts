@@ -1,4 +1,4 @@
-export type QuestionType = "single_choice" | "multiple_choice" | "true_false" | "ordering" | "image_choice";
+export type QuestionType = "single_choice" | "multiple_choice" | "true_false" | "ordering" | "image_choice" | "puzzle";
 export type Level = "mudah" | "menengah" | "hots";
 export const LEVELS: Level[] = ["mudah", "menengah", "hots"];
 
@@ -18,6 +18,16 @@ export interface Stimulus {
   table?: string[][];
 }
 
+/**
+ * Permainan logika bergambar untuk anak yang belum bisa membaca (ABK). Semua isi berupa emoji/gambar;
+ * petunjuk dibacakan suara. Tanpa kunci: jawaban dikirim sebagai daftar indeks (lihat PuzzlePanel).
+ */
+export type PuzzleDef =
+  | { kind: "match"; say: string; left: string[]; right: string[] }
+  | { kind: "order"; say: string; items: string[] }
+  | { kind: "pattern"; say: string; sequence: string[]; choices: string[] }
+  | { kind: "group"; say: string; items: string[]; baskets: [string, string] };
+
 /** Soal yang boleh sampai ke browser: TANPA kunci jawaban. */
 export interface PublicQuestion {
   id: string;
@@ -27,6 +37,8 @@ export interface PublicQuestion {
   question_text: string;
   stimulus?: Stimulus;
   options: QuestionOption[];
+  /** Hanya untuk question_type "puzzle". */
+  puzzle?: PuzzleDef;
 }
 
 /** single/true_false/image: satu nilai. multiple_choice: himpunan. ordering: urutan. */

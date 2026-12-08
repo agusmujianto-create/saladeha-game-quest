@@ -9,7 +9,7 @@ import type { AnswerPayload, ExamAdapter, ExamResult, ExamSession, PublicQuestio
  */
 
 interface PracticeQuestion extends PublicQuestion {
-  correct: string;
+  correct: string | string[];
   explain: string;
 }
 type PracticePackage = Omit<PackageDef, "questions"> & { questions: PracticeQuestion[] };
@@ -114,7 +114,9 @@ export class PracticeAdapter implements ExamAdapter {
   check(packageId: string, questionId: string, answer: AnswerPayload): Feedback {
     const q = this.pkg(packageId).questions.find((x) => x.id === questionId)!;
     const ok = isCorrect({ id: q.id, level: q.level, question_type: q.question_type, correct: q.correct }, answer);
-    return { correct: ok, answerLabel: q.options.find((o) => o.value === q.correct)?.label ?? q.correct, explain: q.explain };
+    // Soal logika bergambar: tanpa teks jawaban/pembahasan (umpan balik berupa gambar + suara).
+    if (q.question_type === "puzzle") return { correct: ok, answerLabel: "", explain: "" };
+    return { correct: ok, answerLabel: q.options.find((o) => o.value === q.correct)?.label ?? String(q.correct), explain: q.explain };
   }
 
   async finalize(sessionId: string): Promise<ExamResult> {

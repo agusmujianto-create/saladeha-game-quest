@@ -18,6 +18,7 @@ export function isCorrect(q: KeyedQuestion, a: AnswerPayload | undefined): boole
   if (!a) return false;
   const want = asArray(q.correct);
   const got = asArray(a.selected);
+  if (q.question_type === "puzzle") return want.length === got.length && want.every((v, i) => got[i] === v);
   if (q.question_type === "ordering") return want.length === got.length && want.every((v, i) => got[i] === v);
   if (q.question_type === "multiple_choice") return want.length === got.length && want.every((v) => got.includes(v));
   return got.length === 1 && got[0] === want[0];

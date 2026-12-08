@@ -78,18 +78,39 @@ describe("paket latihan (lapis luar)", () => {
   const files = import.meta.glob<{
     package_id: string;
     grade: number;
-    questions: Array<{ id: string; level: string; question_text: string; options: Array<{ value: string }>; correct: string; explain: string }>;
+    questions: Array<{ id: string; level: string; question_type: string; question_text: string; options: Array<{ value: string }>; puzzle?: { kind: string; say: string; [k: string]: unknown }; correct: string | string[]; explain: string }>;
   }>("../content/practice/*.json", { eager: true, import: "default" });
   const all = Object.values(files);
 
-  it("ada latihan untuk kelas 2–6, tiap paket punya 3 level dan kunci + pembahasan yang valid", () => {
-    expect(new Set(all.map((p) => p.grade))).toEqual(new Set([2, 3, 4, 5, 6]));
+  it("ada latihan untuk kelas 1 (logika ABK) dan 2–6, tiap paket punya 3 level dan kunci + pembahasan yang valid", () => {
+    expect(new Set(all.map((p) => p.grade))).toEqual(new Set([1, 2, 3, 4, 5, 6]));
     for (const p of all) {
       for (const lv of ["mudah", "menengah", "hots"]) expect(p.questions.some((q) => q.level === lv), `${p.package_id}/${lv}`).toBe(true);
       for (const q of p.questions) {
+        if (q.question_type === "puzzle") continue; // divalidasi di tes logika ABK
         expect(q.options.map((o) => o.value), q.id).toContain(q.correct);
         expect(q.explain.length, q.id).toBeGreaterThan(5);
       }
+    }
+  });
+
+  it("soal logika ABK: kunci selaras dengan isi gambar & dinilai benar/salah dengan tepat", () => {
+    const abk = all.find((p) => p.package_id === "lat-abk-logika")!;
+    expect(abk.questions.length).toBeGreaterThanOrEqual(9);
+    const kinds = new Set(abk.questions.map((q) => q.puzzle?.kind));
+    expect(kinds).toEqual(new Set(["match", "order", "pattern", "group"]));
+    for (const q of abk.questions) {
+      const pz = q.puzzle as any;
+      const key = q.correct as string[];
+      expect(q.question_type, q.id).toBe("puzzle");
+      expect(pz.say.length, q.id).toBeGreaterThan(5);
+      if (pz.kind === "match") expect(key.length).toBe(pz.left.length);
+      if (pz.kind === "order") expect([...key].sort()).toEqual(pz.items.map((_: unknown, i: number) => String(i)));
+      if (pz.kind === "pattern") expect(Number(key[0])).toBeLessThan(pz.choices.length);
+      if (pz.kind === "group") expect(key.length).toBe(pz.items.length);
+      const kq = { id: q.id, level: q.level as "mudah", question_type: "puzzle" as const, correct: key };
+      expect(isCorrect(kq, { selected: key }), q.id).toBe(true);
+      expect(isCorrect(kq, { selected: [...key].reverse().concat("x") }), q.id).toBe(false);
     }
   });
 
