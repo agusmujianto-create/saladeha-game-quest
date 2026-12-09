@@ -6,6 +6,7 @@ import {
   type AdminClassRow,
   type AdminPackage,
   type AdminRoom,
+  type RemedialCandidate,
 } from "./AdminApi";
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
@@ -503,7 +504,9 @@ function ExamSection({
     r.status === "open" && new Date(r.closes_at).getTime() > now;
   const active = rooms?.filter(isActive) ?? [];
   const past = rooms?.filter((r) => !isActive(r)) ?? [];
-  const already = active.some((r) => r.package_id === pkg);
+  const already = active.some(
+    (r) => r.package_id === pkg && r.kind !== "remedial",
+  );
 
   const act = async (fn: () => Promise<string | void>) => {
     setBusy(true);
@@ -553,6 +556,7 @@ function ExamSection({
     });
 
   return (
+    <>
     <section className="admin-card no-print">
       <h2>Ujian</h2>
       {!ready && (
@@ -618,7 +622,15 @@ function ExamSection({
           {active.map((r) => (
             <div key={r.id} className="admin-room live">
               <div>
-                <b>{title(r.package_id)}</b>
+                <b>
+                  {r.kind === "remedial" ? "Remidi " : ""}
+                  {title(r.package_id)}
+                </b>
+                {r.kind === "remedial" && (
+                  <span>
+                    {r.invited ?? 0} peserta · KKM {r.kkm ?? "-"}
+                  </span>
+                )}
                 <span>
                   sampai {jam(r.closes_at)} · sisa {sisa(r.closes_at, now)}
                 </span>
@@ -663,7 +675,10 @@ function ExamSection({
           {past.map((r) => (
             <div key={r.id} className="admin-room">
               <div>
-                <b>{title(r.package_id)}</b>
+                <b>
+                  {r.kind === "remedial" ? "Remidi " : ""}
+                  {title(r.package_id)}
+                </b>
                 <span>
                   {jam(r.opens_at)} – {jam(r.closes_at)} ·{" "}
                   {r.status === "closed" ? "ditutup" : "waktu habis"}
@@ -691,6 +706,200 @@ function ExamSection({
           ))}
         </>
       )}
+    </section>
+    {packages && packages.length > 0 && (
+      <RemidiPanel
+        api={api}
+        classId={classId}
+        className={className}
+        packages={packages}
+        rooms={rooms ?? []}
+        now={now}
+        onChanged={load}
+        onError={onError}
+      />
+    )}
+    </>
+  );
+}
+
+/** Remidi: guru memilih mapel, KKM, lama waktu, dan siswa peserta (yang di bawah KKM sudah tercentang). */
+function RemidiPanel({
+  api,
+  classId,
+  className,
+  packages,
+  rooms,
+  now,
+  onChanged,
+  onError,
+}: {
+  api: AdminApi;
+  classId: string;
+  className: string;
+  packages: AdminPackage[];
+  rooms: AdminRoom[];
+  now: number;
+  onChanged: () => Promise<void>;
+  onError: (e: unknown) => void;
+}) {
+  const [pkg, setPkg] = useState(packages[0]?.id ?? "");
+  const [kkm, setKkm] = useState(75);
+  const [minutes, setMinutes] = useState(60);
+  const [cands, setCands] = useState<RemedialCandidate[] | null>(null);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+
+  useEffect(() => {
+    if (!packages.some((p) => p.id === pkg)) setPkg(packages[0]?.id ?? "");
+  }, [packages, pkg]);
+
+  const loadCands = useCallback(async () => {
+    if (!pkg) return;
+    try {
+      const c = await api.remedialCandidates(classId, pkg, kkm);
+      setCands(c);
+      setSel(new Set(c.filter((x) => x.below).map((x) => x.id)));
+    } catch (e) {
+      setCands(null);
+      // SQL 006 belum dijalankan: cukup beri petunjuk di panel ini, jangan mengganggu panel Ujian.
+      if (e instanceof AdminError && /quest_remedial_candidates|PGRST202/.test(e.message)) setMissing(true);
+      else onError(e);
+    }
+    // Daftar dimuat ulang saat mapel/kelas/KKM berubah (centang awal = di bawah KKM).
+  }, [api, classId, pkg, kkm, onError]);
+
+  useEffect(() => {
+    void loadCands();
+  }, [loadCands]);
+
+  const title = packages.find((p) => p.id === pkg)?.subject_label ?? pkg;
+  const already = rooms.some(
+    (r) =>
+      r.kind === "remedial" &&
+      r.package_id === pkg &&
+      r.status === "open" &&
+      new Date(r.closes_at).getTime() > now,
+  );
+  const toggle = (id: string) =>
+    setSel((cur) => {
+      const n = new Set(cur);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+
+  const open = async () => {
+    if (!sel.size) return;
+    const d = DURATIONS.find((x) => x.minutes === minutes)?.label ?? `${minutes} menit`;
+    if (
+      !window.confirm(
+        `Buka remidi ${title} untuk ${sel.size} siswa ${className} selama ${d}?\nKKM ${kkm}. Hanya siswa yang dicentang melihat remidi ini.`,
+      )
+    )
+      return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const r = await api.openRemedial(pkg, classId, minutes, kkm, [...sel]);
+      setNotice(`✔ Remidi ${title} dibuka untuk ${r.invited} siswa sampai ${jam(r.closes_at)}.`);
+      await onChanged();
+      await loadCands();
+    } catch (e) {
+      onError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const nilai = (n: number | null) => (n === null ? "—" : String(n).replace(".", ","));
+  const remText = (c: RemedialCandidate) =>
+    c.rem_status === "graded"
+      ? `selesai · ${nilai(c.rem_score)}`
+      : c.rem_status === "in_progress"
+        ? "mengerjakan"
+        : "";
+
+  return (
+    <section className="admin-card no-print">
+      <h2>Remidi</h2>
+      <p className="admin-note">
+        Remidi memakai soal yang sama dengan ujiannya, urutan soal diacak. Hanya siswa yang
+        Anda centang yang melihatnya di game. Nilai remidi tercatat terpisah di Penilaian
+        Sumatif (nilai ujian asli tidak berubah).
+      </p>
+      {missing && (
+        <p className="admin-err">
+          Fitur remidi belum aktif: jalankan file SQL 20261209_quest_006_remidi.sql di Supabase.
+        </p>
+      )}
+      <div className="admin-open">
+        <label>
+          Mapel
+          <select value={pkg} onChange={(e) => setPkg(e.target.value)} disabled={busy}>
+            {packages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.subject_label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          KKM
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={kkm}
+            onChange={(e) => setKkm(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+            disabled={busy}
+          />
+        </label>
+        <label>
+          Dibuka selama
+          <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} disabled={busy}>
+            {DURATIONS.map((d) => (
+              <option key={d.minutes} value={d.minutes}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {cands && cands.every((c) => c.score === null) && (
+        <p className="admin-note">Belum ada siswa yang nilainya tercatat untuk mapel ini di kelas ini.</p>
+      )}
+      {cands && cands.length > 0 && (
+        <div className="admin-remidi-list">
+          {cands.map((c) => (
+            <label key={c.id} className={`admin-remidi-row ${c.below ? "below" : ""}`}>
+              <input type="checkbox" checked={sel.has(c.id)} onChange={() => toggle(c.id)} disabled={busy} />
+              <span className="nm">{c.name}</span>
+              <span className="sc">{c.score === null ? "belum ikut" : `nilai ${nilai(c.score)}`}</span>
+              <span className="rm">{remText(c)}</span>
+            </label>
+          ))}
+        </div>
+      )}
+      <div className="admin-remidi-actions">
+        <button
+          className="admin-btn small"
+          onClick={() => setSel(new Set((cands ?? []).filter((c) => c.below).map((c) => c.id)))}
+          disabled={busy || !cands}
+        >
+          Hanya di bawah KKM
+        </button>
+        <button className="admin-btn small" onClick={() => setSel(new Set())} disabled={busy || !sel.size}>
+          Kosongkan
+        </button>
+        <button className="admin-btn primary" onClick={open} disabled={busy || !sel.size || already}>
+          {already ? "Remidi sedang dibuka" : `Buka remidi (${sel.size} siswa)`}
+        </button>
+      </div>
+      {notice && <p className="admin-ok">{notice}</p>}
     </section>
   );
 }

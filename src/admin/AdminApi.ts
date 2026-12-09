@@ -41,6 +41,21 @@ export interface AdminRoom {
   started: number;
   finished: number;
   avg: number | null;
+  /** "remedial" = ruang remidi (hanya peserta pilihan guru). Kosong bila SQL 006 belum dijalankan. */
+  kind?: "regular" | "remedial";
+  kkm?: number | null;
+  /** Jumlah peserta remidi. */
+  invited?: number;
+}
+
+export interface RemedialCandidate {
+  id: string;
+  name: string;
+  /** Nilai ujian asli terbaik di kelas ini; null = belum mengerjakan. */
+  score: number | null;
+  below: boolean;
+  rem_status: "in_progress" | "graded" | null;
+  rem_score: number | null;
 }
 
 export class AdminError extends Error {
@@ -144,10 +159,16 @@ export class AdminApi {
   async rooms(classId: string): Promise<AdminRoom[]> {
     // Kumpulkan jawaban siswa yang waktunya habis tapi belum menekan "Kumpulkan" (SQL 005; diabaikan bila belum ada).
     await this.rpc<number>("quest_collect_expired").catch(() => undefined);
-    const rooms = await this.rest<Omit<AdminRoom, "started" | "finished" | "avg">[]>(
-      `quest_rooms?class_id=eq.${classId}&select=id,code,package_id,status,opens_at,closes_at,created_at&order=created_at.desc&limit=30`,
+    const base = `quest_rooms?class_id=eq.${classId}&order=created_at.desc&limit=30&select=`;
+    type RoomRow = Omit<AdminRoom, "started" | "finished" | "avg" | "invited">;
+    // Kolom kind/kkm baru ada setelah SQL 006; tanpa itu jatuh ke pilihan kolom lama.
+    const rooms = await this.rest<RoomRow[]>(`${base}id,code,package_id,status,opens_at,closes_at,created_at,kind,kkm`).catch(() =>
+      this.rest<RoomRow[]>(`${base}id,code,package_id,status,opens_at,closes_at,created_at`),
     );
     if (!rooms.length) return [];
+    const invited = rooms.some((r) => r.kind === "remedial")
+      ? await this.rpc<Record<string, number>>("quest_room_invited_counts", { p_class_id: classId }).catch(() => ({}) as Record<string, number>)
+      : {};
     const ses = await this.rest<Array<{ room_id: string; status: string; score: number | null }>>(
       `quest_sessions?room_id=in.(${rooms.map((r) => r.id).join(",")})&select=room_id,status,score`,
     );
@@ -156,6 +177,7 @@ export class AdminApi {
       const done = mine.filter((s) => s.status === "graded" && s.score !== null);
       return {
         ...r,
+        invited: invited[r.id],
         started: mine.length,
         finished: done.length,
         avg: done.length ? Math.round((done.reduce((a, s) => a + Number(s.score), 0) / done.length) * 10) / 10 : null,
@@ -170,6 +192,29 @@ export class AdminApi {
       p_minutes: minutes,
       p_require_pin: true,
     });
+  }
+  /** Siswa kelas + nilai ujian asli + status remidi (SQL 006). */
+  remedialCandidates(classId: string, packageId: string, kkm: number) {
+    return this.rpc<RemedialCandidate[]>("quest_remedial_candidates", { p_class_id: classId, p_package_id: packageId, p_kkm: kkm });
+  }
+  async openRemedial(packageId: string, classId: string, minutes: number, kkm: number, studentIds: string[]) {
+    try {
+      return await this.rpc<{ room_id: string; code: string; closes_at: string; invited: number }>("quest_open_remedial", {
+        p_package_id: packageId,
+        p_class_id: classId,
+        p_minutes: minutes,
+        p_kkm: kkm,
+        p_student_ids: studentIds,
+      });
+    } catch (e) {
+      if (e instanceof AdminError && /quest_open_remedial|PGRST202|404/.test(e.message)) {
+        throw new AdminError("MISSING", "Fitur remidi belum aktif: jalankan file SQL 20261209_quest_006_remidi.sql di Supabase.");
+      }
+      if (e instanceof AdminError && e.message.includes("QUEST_REMEDIAL_ALREADY_OPEN")) {
+        throw new AdminError("SERVER", "Remidi mapel ini untuk kelas ini sedang dibuka. Tutup dulu bila ingin membuka ulang.");
+      }
+      throw e;
+    }
   }
   closeRoom(roomId: string) {
     return this.rpc<null>("quest_close_room", { p_room_id: roomId });
